@@ -1,4 +1,4 @@
-import { finalStage, smooth, type Frame } from './view';
+import { finalStage, lunarOrbit, smooth, type Frame } from './view';
 
 function initResume(button: HTMLButtonElement, wake: () => void) {
   const dialog = document.querySelector<HTMLDialogElement>('#resume')!;
@@ -67,50 +67,43 @@ function initResume(button: HTMLButtonElement, wake: () => void) {
 export function initFinale(wake: () => void) {
   const contact = document.querySelector<HTMLElement>('#contact')!;
   const ending = document.querySelector<HTMLElement>('#farewell')!;
-  const iss = ending.querySelector<HTMLButtonElement>('#iss')!;
-  const tip = iss.querySelector<HTMLElement>('.iss-tip')!;
-  const track = ending.querySelector<HTMLElement>('.iss-track')!;
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  let phase = .07, stamp = 0, pending = 0;
-  let rx = 0, ry = 0, width = 0, height = 0, inset = 0;
-  const tilt = -12 * Math.PI / 180;
+  const moon = ending.querySelector<HTMLButtonElement>('#moon')!;
+  const tip = moon.querySelector<HTMLElement>('.moon-tip')!;
+  let phase = .3;
+  let previous = 0;
+  let halfWidth = 0, halfHeight = 0;
+  new ResizeObserver(() => {
+    halfWidth = tip.offsetWidth / 2;
+    halfHeight = tip.offsetHeight / 2;
+    wake();
+  }).observe(tip);
+  initResume(moon,wake);
 
-  function locate() {
-    const x = rx * Math.cos(phase), y = ry * Math.sin(phase);
-    const left = width/2 + x * Math.cos(tilt) - y * Math.sin(tilt);
-    const top = height*.54 + x * Math.sin(tilt) + y * Math.cos(tilt);
-    iss.style.left = left + 'px';
-    iss.style.top = top + 'px';
-    iss.style.setProperty('--tilt', Math.cos(phase)*-12 + 'deg');
-    iss.style.setProperty('--depth', String(1 + .14*Math.sin(phase)));
-    iss.style.setProperty('--inset', Math.max(inset-left,Math.min(0,width-inset-left)) + 'px');
+  function orbit(frame: Frame, time: number, reduced: boolean) {
+    if (ending.hidden) return;
+    if (!reduced && !moon.matches(':hover,:focus-visible') && !document.querySelector('dialog[open]')) {
+      phase += Math.min(80, time - previous) * Math.PI / 104000;
+    }
+    previous = time;
+    const pose = lunarOrbit(frame,phase);
+    const { left, top, diameter } = pose;
+    moon.style.left = left + 'px';
+    moon.style.top = top + 'px';
+    moon.style.width = diameter + 'px';
+    // Let the pill trail the Moon around the ellipse. Keep an 11px gap
+    // to its rounded edge, even as the label shifts in from the screen edge.
+    const gap = diameter / 2 + 11;
+    const offset = (gap + halfWidth) * Math.sin(phase);
+    const margin = halfWidth + 6;
+    const room = (offset < 0 ? left : frame.width - left) - margin;
+    const dx = Math.sign(offset) * Math.min(Math.abs(offset), Math.max(0, room));
+    const end = Math.max(0, Math.abs(dx) - halfWidth + halfHeight);
+    const dy = Math.sign(Math.cos(phase)) * Math.sqrt(Math.max(0, (gap + halfHeight) ** 2 - end ** 2));
+    tip.style.transform = `translate(${dx}px,${dy}px)`;
+    return pose;
   }
-  function run(now: number) {
-    pending = 0;
-    if (ending.hidden || reduced.matches || document.hidden || iss.matches(':hover,:focus-visible') || document.querySelector('dialog[open]')) return;
-    phase += Math.min(60, now - stamp) * Math.PI / 34000;
-    stamp = now;
-    locate();
-    pending = requestAnimationFrame(run);
-  }
-  function start() {
-    if (pending || ending.hidden) return;
-    stamp = performance.now();
-    pending = requestAnimationFrame(run);
-  }
-  function measure() {
-    inset = tip.offsetWidth/2 + 10;
-    locate();
-  }
-  initResume(iss,wake);
-  iss.addEventListener('pointerleave',start);
-  iss.addEventListener('blur',start);
-  document.addEventListener('visibilitychange',start);
-  document.querySelectorAll('dialog').forEach(dialog => dialog.addEventListener('close',start));
-  reduced.addEventListener('change',start);
-  new ResizeObserver(measure).observe(tip);
 
-  return (frame: Frame) => {
+  function update(frame: Frame) {
     const distance = Math.abs(frame.progress - (finalStage-1));
     contact.hidden = distance >= .5;
     contact.inert = distance > .35;
@@ -120,13 +113,6 @@ export function initFinale(wake: () => void) {
     if (ending.hidden) return;
     ending.style.opacity = String(reveal);
     ending.inert = reveal < .35;
-    width = frame.width;
-    height = frame.height;
-    rx = Math.min(.4368*height,.4212*width);
-    ry = rx * .51;
-    track.style.width = rx*2 + 'px';
-    track.style.height = ry*2 + 'px';
-    measure();
-    start();
-  };
+  }
+  return { update, orbit };
 }

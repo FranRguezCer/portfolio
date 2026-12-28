@@ -1,5 +1,7 @@
 export const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 export const finalStage = 11;
+export const moonRadius = .273;
+const closingSize = (w: number, h: number) => Math.min(h * .348, w * .394);
 export const anchieta = { lon: -16.3209, lat: 28.4818 };
 export const uoc = { lon: 2.1946, lat: 41.4066 };
 export function smooth(start: number, end: number, value: number) {
@@ -25,7 +27,10 @@ export function framing(progress: number, width: number, height: number) {
     x: portrait ? .5 : .626, y: portrait ? .327 : .5,
   };
   const home = { lon: -17.846, lat: 28.65, span: radians * (portrait ? 1.18 : .63), x: portrait ? .5 : .304, y: portrait ? .275 : .5 };
-  const closingDiameter = Math.min(.56, aspect * .54);
+  // Keep the opening lens on the way out. Beyond the first shot, pull the
+  // camera back until the Earth and the Moon both fit in the frame.
+  const closingDiameter = closingSize(width,height) / height;
+  const closingDistance = Math.sqrt(1 + (orbitDistance ** 2 - 1) * (fraction / closingDiameter) ** 2);
   const path = [
     { lon: -16, lat: 18, span: initialSpan, x: portrait ? .50 : .711, y: portrait ? .323 : .504 },
     { lon: -3.8, lat: 40, span: radians * Math.max(17, 15 / aspect), x: portrait ? .5 : .675, y: portrait ? .335 : .50 },
@@ -38,7 +43,8 @@ export function framing(progress: number, width: number, height: number) {
     { ...uoc, span: radians * (portrait ? .173 : .137), x: portrait ? .30 : .553, y: portrait ? .35 : .50 },
     { lon: -17.846, lat: 28.65, span: radians * (portrait ? Math.max(.74, .36 / aspect) : .52), x: .5, y: .5 },
     home,
-    { lon: -16, lat: 18, span: initialSpan * fraction / closingDiameter, x: .5, y: .54 },
+    { lon: -16, lat: 18, span: initialSpan * (closingDistance - 1) / (orbitDistance - 1),
+      x: .5, y: !portrait && height <= 460 ? .511 : .534 },
   ];
   const segment = Math.min(finalStage - 1, Math.floor(progress));
   let a = path[segment], b = path[segment + 1];
@@ -58,7 +64,7 @@ export function framing(progress: number, width: number, height: number) {
   // Traverse most of the distance when the camera is high above the islands.
   const aim = segment < 4 ? 1 - Math.pow(1 - t, [1.55, 1.8, 2.15, 1][segment])
     : Math.abs(b.span - a.span) < .00001 ? t : (span - a.span) / (b.span - a.span);
-  const distance = 1 + (orbitDistance - 1) * Math.pow(Math.min(1,span / initialSpan), .72);
+  const distance = 1 + (orbitDistance - 1) * Math.pow(span / initialSpan, span > initialSpan ? 1 : .72);
   return {
     width, height, span, distance, progress,
     // Retrace the globe's light, cloud and texture transitions on departure.
@@ -69,6 +75,23 @@ export function framing(progress: number, width: number, height: number) {
   };
 }
 export type Frame = ReturnType<typeof framing>;
+
+// Compress the lunar orbit for the composition. Project the same centre for
+// the Three.js mesh and the accessible button, including during the pullback.
+export function lunarOrbit(frame: Frame, phase: number) {
+  const { width, height, distance, span } = frame;
+  const radius = closingSize(width,height) / 2;
+  const a = Math.min(3.12, width * .341 / radius);
+  const b = Math.min(2.4, height * .255 / radius);
+  const x = a * Math.cos(phase);
+  const y = b * Math.sin(phase) + x * .14;
+  const z = -.38 * Math.sin(phase);
+  const pixels = height * (distance - 1) / ((distance - z) * span);
+  return {
+    x, y, z, left: frame.x * width + x * pixels, top: frame.y * height - y * pixels,
+    diameter: 2 * moonRadius * pixels, opacity: smooth(.79,.955,frame.progress - (finalStage - 1)),
+  };
+}
 
 // Project coordinates with the same spherical camera as the Three.js globe.
 export function project(frame: Frame, location: { lon: number; lat: number }) {

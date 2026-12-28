@@ -108,15 +108,19 @@ void main() {
   float glint = pow(max(dot(reflect(normalize(vec3(.64, -.58, -.52)), n), eye), .0), 18.);
   lit += vec3(.37, .44, .50) * glint * water * orbit;
 
-  // Layered wisps fade to a finer cloud deck as the camera gets closer.
-  vec2 cloudUV = vMap + vec2(drift, 0.);
+  // Keep the wind continuous as the two layers fade into regional wisps.
+  float wind = drift * .00058;
+  vec2 cloudUV = vMap - vec2(wind * 1.15, 0.);
+  cloudUV.x -= orbit * .0028 * sin(geo.y * .17 + drift * .16);
   float cover = texture2D(clouds, cloudUV).r;
   float shadow = texture2D(clouds, cloudUV + vec2(-.0006, .0009)).r;
   float high = smoothstep(.00, .87, cover);
+  float cirrus = texture2D(clouds, vMap + vec2(.37 - wind * 1.85, .01 * sin(drift * .076))).r;
+  high += (1. - high) * .32 * smoothstep(.18,.85,cirrus) * orbit;
   // Keep the cloud texture's polar caps outside of each regional window.
   vec2 band = vec2(.018, .026) * (geo - vec2(-16., 28.));
-  float wisps = texture2D(clouds, band + vec2(.252 + drift, .378)).r;
-  float lowCloud = texture2D(clouds, geo * vec2(.19, .38) + vec2(3.82 + drift, -10.38)).r;
+  float wisps = texture2D(clouds, band + vec2(.252 + wind, .378)).r;
+  float lowCloud = texture2D(clouds, geo * vec2(.19, .38) + vec2(3.82 + wind, -10.38)).r;
   float deck = mix(high, .58 * smoothstep(.30, 1., wisps), smoothstep(.48, 1.64, zoom));
   float localCloud = smoothstep(.26, .96, lowCloud) * .43 * smoothstep(.19, .39, length(island - .5));
   deck = mix(deck, localCloud, closeup);
@@ -125,7 +129,7 @@ void main() {
   lit = mix(lit, vec3(.99, .998, 1.) * clamp(lambert + .1, .28, 1.09), deck * .97);
 
   vec3 night = vec3(.009, .021, .055) + day * vec3(.19, .29, .41);
-  night += deck * vec3(.08, .115, .168);
+  night += deck * (vec3(.08, .115, .168) + orbit * vec3(.038,.05,.058));
   float lamps = max(0., light) * (1. - .56 * deck);
   night += vec3(1.26, .66, .235) * pow(lamps, .78) + vec3(.22, .39, .54) * lamps * lamps;
   vec3 color = mix(night, lit, noon);

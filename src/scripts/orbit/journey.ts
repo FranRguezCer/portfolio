@@ -18,7 +18,7 @@ const advance = document.querySelector<HTMLButtonElement>('#advance')!;
 const dialog = document.querySelector<HTMLDialogElement>('dialog[aria-labelledby="credits"]')!;
 const work = initWork(wake);
 const showEducation = initEducation(go);
-const showFinale = initFinale(wake);
+const finale = initFinale(wake);
 const local = document.querySelector<HTMLElement>('#local')!;
 const { showLocal, getSunTimes } = initLocal();
 const preview = new URLSearchParams(location.search).get('luz');
@@ -111,9 +111,13 @@ function render(time: number) {
   if (!draw || contextLost) {
     fallback.style.setProperty('--night', String(1 - sun.daylight));
   }
-  const fading = !contextLost && draw?.(frame, time, reduced, sun);
+  const moon = finale.orbit(frame,time,reduced);
+  const fading = !contextLost && draw?.(frame, time, reduced, sun, moon);
   if ((!reduced && progress !== target) || fading) wake();
-  else if (!document.hidden && !document.querySelector('dialog[open]')) idle = window.setTimeout(wake, reduced || !draw || contextLost ? 5_000 : 60);
+  else if (!document.hidden && !document.querySelector('dialog[open]')) {
+    const still = reduced || ((!draw || contextLost) && !moon);
+    idle = window.setTimeout(wake, still ? 5_000 : frame.zoom < .65 ? 16 : 60);
+  }
 }
 
 function updateStory(frame: Frame, reduced: boolean) {
@@ -156,7 +160,7 @@ function updateStory(frame: Frame, reduced: boolean) {
   const east = smooth(2.23, 2.78, progress) * (1 - smooth(3.12,3.55,progress));
   shade.style.setProperty('--east', 100 * Math.max(east, contactShade) + '%');
   showEducation(frame);
-  showFinale(frame);
+  finale.update(frame);
   work.update(frame);
   if (!draw || contextLost) showFallback(progress >= 3 && progress <= 4 ? frame : framing(stage, width, height), stage);
 }

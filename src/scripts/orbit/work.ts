@@ -16,9 +16,8 @@ export function initWork(wake: () => void) {
     thumb: element.querySelector('canvas')!,
   }));
   const laptop = document.querySelector<HTMLCanvasElement>('.notebook canvas')!;
-  const iss = document.querySelector<HTMLCanvasElement>('#iss canvas')!;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const previews = [...pins.map(pin => pin.thumb), laptop, iss];
+  const previews = [...pins.map(pin => pin.thumb), laptop];
   const angles = previews.map(() => 0);
   const phases = previews.map(() => 0);
   let selected = 0;
@@ -48,19 +47,16 @@ export function initWork(wake: () => void) {
       if (modal.open && i !== selected) continue;
       const target = modal.open ? canvas : previews[i];
       if (!target.offsetWidth) continue;
-      const station = target === iss;
-      if (!reduced.matches && !station && !dragging && now > resume) {
+      if (!reduced.matches && !dragging && now > resume) {
         phases[i] += elapsed * .00017;
         // Keep the laptop screens facing the reader during the automatic turn.
         angles[i] += i < 3 ? elapsed * .00017 :
           .42 * (Math.sin(phases[i]) - Math.sin(phases[i] - elapsed * .00017));
       }
-      if (!station) active = true;
-      if (dirty || !station) {
-        models.draw(i,target,angles[i],!modal.open && i < pins.length);
-        (modal.open ? figure : target.parentElement!).classList.add('ready');
-        if (modal.open) tools.hidden = false;
-      }
+      active = true;
+      models.draw(i,target,angles[i],!modal.open && i < pins.length);
+      (modal.open ? figure : target.parentElement!).classList.add('ready');
+      if (modal.open) tools.hidden = false;
     }
     dirty = false;
     last = now;

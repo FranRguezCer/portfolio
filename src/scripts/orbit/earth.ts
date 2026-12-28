@@ -1,9 +1,10 @@
 import {
-  DataTexture, LinearFilter, LinearMipmapLinearFilter, Mesh, PerspectiveCamera, RedFormat,
+  AmbientLight, DataTexture, DirectionalLight, LinearFilter, LinearMipmapLinearFilter, Mesh,
+  MeshPhongMaterial, PerspectiveCamera, RedFormat, SRGBColorSpace,
   RepeatWrapping, Scene, ShaderMaterial, SphereGeometry, Texture, TextureLoader, Vector3, WebGLRenderer,
 } from 'three';
 import fragmentShader from './earth.frag?raw';
-import { smooth, type Frame, type sunlight } from './view';
+import { finalStage, moonRadius, smooth, type Frame, type lunarOrbit, type sunlight } from './view';
 
 const vertexShader = `
   varying vec2 vMap;
@@ -47,7 +48,7 @@ function intensity(source: Texture): Texture {
 export async function createGlobe(canvas: HTMLCanvasElement, wake: () => void) {
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
   const scene = new Scene();
-  const camera = new PerspectiveCamera(35, 1, .005, 8);
+  const camera = new PerspectiveCamera(35, 1, .005, 24);
   const loader = new TextureLoader();
   const load = (name: string) => loader.loadAsync(import.meta.env.BASE_URL + 'orbit/' + name + '.webp');
   const [world, night, clouds] = await Promise.all([
@@ -69,6 +70,32 @@ export async function createGlobe(canvas: HTMLCanvasElement, wake: () => void) {
   const globe = new Mesh(new SphereGeometry(1, 384, 192), shader);
   scene.add(globe);
 
+  const moonButton = document.querySelector<HTMLButtonElement>('#moon')!;
+  const moon = new Mesh(new SphereGeometry(moonRadius,96,64),
+    new MeshPhongMaterial({ transparent: true, specular: 0x060607, shininess: 12, bumpScale: .055 }));
+  moon.visible = false;
+  moon.rotation.set(.03,-Math.PI/2,-.18,'XYZ');
+  const key = new DirectionalLight(0xfffaf1, 3.75);
+  key.position.set(-5.4,4.2,6.8);
+  scene.add(moon,key,new AmbientLight(0xb9d8ff,.29));
+  let lunarRequested = false;
+  async function loadMoon() {
+    lunarRequested = true;
+    const base = import.meta.env.BASE_URL + 'orbit/';
+    try {
+      const [color,height] = await Promise.all([
+        loader.loadAsync(base + 'moon.jpg'),
+        loader.loadAsync(base + 'moon-height.jpg').catch(() => null),
+      ]);
+      color.colorSpace = SRGBColorSpace;
+      moon.material.map = color;
+      moon.material.bumpMap = height;
+      moon.material.needsUpdate = true;
+      moonButton.classList.add('ready');
+      wake();
+    } catch { /* The button retains its CSS lunar surface. */ }
+  }
+
   // Upload regional textures only as we approach them, with a soft transition.
   const maps = ['spain', 'islands', 'palma', 'tenerife', 'laguna', 'barcelona'] as const;
   const thresholds = [.02, .65, 1.65, 3.78, 4.65, 6.55];
@@ -87,8 +114,8 @@ export async function createGlobe(canvas: HTMLCanvasElement, wake: () => void) {
   }
 
   let width = 0, height = 0;
-  let lastTime = 0;
-  return (frame: Frame, time: number, reduced: boolean, sun: ReturnType<typeof sunlight>) => {
+  let lastTime = 0, orbitTime = 0, cloudTime = 0;
+  return (frame: Frame, time: number, reduced: boolean, sun: ReturnType<typeof sunlight>, pose?: ReturnType<typeof lunarOrbit>) => {
     const { distance, span, x, y, lat, lon, progress } = frame;
     if (width !== frame.width || height !== frame.height) {
       width = frame.width;
@@ -100,21 +127,34 @@ export async function createGlobe(canvas: HTMLCanvasElement, wake: () => void) {
     // Ease in the forecast if it arrives after the first frame.
     const fade = lastTime ? 1 - Math.exp(-(time - lastTime) / 900) : 1;
     uniforms.daylight.value += (sun.daylight - uniforms.daylight.value) * fade;
+    // Accumulate visible time only. On the way down, ease back to the exact
+    // geographic orientation before the first map or marker comes into view.
+    const seconds = Math.min(100,time - lastTime) / 1000;
+    const free = 1 - smooth(.01, .66, frame.zoom);
+    if (!reduced) {
+      orbitTime += seconds * free;
+      cloudTime += seconds;
+    }
     lastTime = time;
     for (let i = 0; i < maps.length; i++) {
       if (progress >= thresholds[i]) requestMap(i);
       const readiness = i < 3 ? uniforms.ready : uniforms.studyReady;
       readiness.value.setComponent(i % 3, smooth(0, 360, time - loaded[i]));
     }
-    const drift = reduced ? 0 : time * .00000058;
-    uniforms.drift.value = drift % 1;
+    uniforms.drift.value = cloudTime;
     uniforms.zoom.value = frame.zoom;
     uniforms.degrees.value = span * 180 / Math.PI;
-    const turn = Math.sin(drift * 62) * 2.4 * (1 - smooth(0, .6, frame.zoom));
+    const turn = reduced ? 0 : -16 * Math.sin(orbitTime * .052) * free;
     globe.rotation.set(lat * Math.PI / 180, -(90 + lon + turn) * Math.PI / 180, 0, 'XYZ');
     camera.position.z = distance;
     camera.fov = 2 * Math.atan(span / (2 * (distance - 1))) * 180 / Math.PI;
     camera.setViewOffset(width, height, (.5 - x) * width, (.5 - y) * height, width, height);
+    if (!lunarRequested && progress >= finalStage - 1.8) void loadMoon();
+    moon.visible = !!pose && !!moon.material.map;
+    if (pose) {
+      moon.position.set(pose.x,pose.y,pose.z);
+      moon.material.opacity = pose.opacity;
+    }
     renderer.render(scene, camera);
     return loaded.some(stamp => Number.isFinite(stamp) && time - stamp < 380);
   };

@@ -393,53 +393,6 @@ function notebook() {
   return display(k.build(),new CanvasTexture(screen));
 }
 
-// Stylised ISS. Two solar wings flank the exposed truss, with the pressurised
-// modules running at right angles to it.
-function spaceStation() {
-  const k = new Kit();
-  for (const y of [-.085,.085]) {
-    for (const z of [-.08,.08]) k.beam(white,.025,[-3.4,y,z],[3.4,y,z]);
-  }
-  for (let i=-16; i<16; i++) {
-    const a = i*.21;
-    k.beam(silver,.026,[a,.085,.08],[a+.21,-.085,.08]);
-    k.beam(white,.021,[a,-.085,.08],[a+.21,.085,.08]);
-  }
-  const module = (x:number,y:number,z:number,length:number,r:number) => {
-    k.beam(white,r,[x,y,z-length/2],[x,y,z+length/2]);
-    for (const end of [-1,1]) {
-      const edge = z + end*length/2;
-      k.beam(stone,r*.92,[x,y,edge],[x,y,edge+.07*end]);
-      k.beam(silver,r*.74,[x,y,edge+.07*end],[x,y,edge+.14*end]);
-    }
-  };
-  module(0,.01,.44,1.37,.237);
-  module(0,.01,-.96,1.08,.189);
-  module(0,.01,1.74,.65,.185);
-  k.beam(white,.135,[-1.02,0,1.24],[.89,0,1.24]);
-  k.beam(silver,.11,[-.6,0,-.66],[.6,0,-.66]);
-  for (const sign of [-1,1]) {
-    k.block(silver,sign*1.44,.05,0,.53,.42,.49);
-    for (let j=0;j<3;j++) k.block(white,sign*(.62+j*.265),-.04,-.73,.24,.055,1.05);
-    for (let j=0;j<4;j++) {
-      const x = sign*(1.93+.47*j);
-      for (const dir of [-1,1]) {
-        const z=dir*1.17;
-        k.block(0xffcd85,x,.018,z,.435,.048,1.87);
-        k.block(j%2 ? 0x203965 : 0x465b91,x,.047,z,.38,.018,1.81);
-        k.block(0xc9a465,x,.063,z,.022,.018,1.86);
-        for(let i=-4;i<=4;i++) k.block(0xacc6df,x,.064,z+i*.192,.4,.014,.017);
-        k.beam(white,.028,[x,0,0],[x,0,dir*.27]);
-      }
-    }
-  }
-  k.beam(white,.043,[.48,.08,0],[.68,.74,-.53]);
-  k.beam(white,.043,[.68,.74,-.53],[.89,.38,-1.07]);
-  k.part(drum,white,-.43,.35,.47,.23,.09,.23).rotation.z = .76;
-  const group = k.build();
-  group.rotation.z = .31;
-  return group;
-}
 
 // A single offscreen WebGL context draws the previews and the active model.
 export async function createModels() {
@@ -458,7 +411,7 @@ export async function createModels() {
   rim.position.set(3, 5, -5);
   scene.add(new HemisphereLight(0xd6e8ff,0xa9b8de,1.85), rim);
   const camera = new OrthographicCamera(-1,1,1,-1,.1,60);
-  const buildings = [telescope(), palace(), faculty(), virtualCampus(logo), notebook(), spaceStation()];
+  const buildings = [telescope(), palace(), faculty(), virtualCampus(logo), notebook()];
   // The models stay still while the camera turns, so their light-space depth
   // never changes. Keep each shadow map instead of rebuilding it per frame.
   const lights = buildings.map(() => sun.clone());
@@ -479,14 +432,14 @@ export async function createModels() {
       renderer.setSize(w,h,false);
     }
     const aspect = w/h;
-    const half = Math.max([2.78, 2.94, 2.73, 2.19,1.52,2.92][index], [2.95, 3.22, 3.37, 2.95,1.86,4.35][index]/aspect);
+    const half = Math.max([2.78, 2.94, 2.73, 2.19,1.52][index], [2.95, 3.22, 3.37, 2.95,1.86][index]/aspect);
     camera.top = half;
     camera.bottom = -half;
     camera.left = -half*aspect;
     camera.right = half*aspect;
-    const azimuth = [.52, -.49, -.58, .38, .11, -.37][index] - angle;
+    const azimuth = [.52, -.49, -.58, .38, .11][index] - angle;
     const focus = centers[index];
-    camera.position.set(9*Math.sin(azimuth),[4.12,3.3,4.4,4.15,3.1,10.8][index],9*Math.cos(azimuth)).add(focus);
+    camera.position.set(9*Math.sin(azimuth),[4.12,3.3,4.4,4.15,3.1][index],9*Math.cos(azimuth)).add(focus);
     camera.lookAt(focus);
     camera.updateProjectionMatrix();
     renderer.render(scene, camera);
