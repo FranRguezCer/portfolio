@@ -1,9 +1,18 @@
 ---
 import '../styles/island-work.css';
+import { anchieta, uoc } from '../scripts/orbit/view';
 
-const places = [
+type TextPair = { es: string; en: string };
+type Place = {
+  id: string; stage: number; icon: string; lat: number; lon: number;
+  location: string; locationEn?: string; name: string; shortName?: string;
+  role: string; roleEn?: string; dates: TextPair; story: TextPair[];
+  project?: TextPair & { title: TextPair };
+  links: { name: string; en?: string; url: string }[];
+};
+const places: Place[] = [
   {
-    id: 'gtc', lat: 28.75667, lon: -17.89194,
+    id: 'gtc', stage: 4, icon: 'dome', lat: 28.75667, lon: -17.89194,
     location: 'Roque de los Muchachos', name: 'GRANTECAN',
     role: 'Data & AI Engineer', dates: { es: 'Jul 2025 – Jul 2026', en: 'Jul 2025 – Jul 2026' },
     story: [
@@ -23,7 +32,7 @@ const places = [
     links: [{ name: 'Gran Telescopio Canarias', url: 'https://www.gtc.iac.es/' }],
   },
   {
-    id: 'cabildo', lat: 28.68146, lon: -17.76569,
+    id: 'cabildo', stage: 4, icon: 'palace', lat: 28.68146, lon: -17.76569,
     location: 'Santa Cruz de La Palma', name: 'Cabildo de La Palma',
     role: 'Data Scientist', dates: { es: 'Ene 2024 – Ene 2025', en: 'Jan 2024 – Jan 2025' },
     story: [
@@ -45,6 +54,49 @@ const places = [
       { name: 'La Palma Smart Island', url: 'https://www.lapalmasmartisland.es/' },
     ],
   },
+  {
+    id: 'physics', stage: 6, icon: 'cap', ...anchieta,
+    location: 'Campus de Anchieta', name: 'Universidad de La Laguna',
+    role: 'Grado en Física', roleEn: 'BSc in Physics', dates: { es: '2021', en: '2021' },
+    story: [
+      {
+        es: 'En la Facultad de Ciencias aprendí a pasar de una pregunta a una medición. En Técnicas Astrofísicas planifiqué observaciones con el telescopio IAC80, en el Teide, y aprendí a corregir y alinear imágenes astronómicas.',
+        en: 'At the Faculty of Science, I learned to turn a question into something I could measure. In my astrophysics course, I planned observations with the IAC80 telescope on Mount Teide and learned to correct and align astronomical images.',
+      },
+      {
+        es: 'En La Laguna escribí mis primeros scripts en Python. Me gustaba poder probar una idea, cambiar unas líneas y ver qué pasaba. Seguí experimentando incluso después de terminar la carrera.',
+        en: 'I wrote my first Python scripts in La Laguna. I loved being able to test an idea, change a few lines and see what happened. I kept experimenting long after graduation.',
+      },
+    ],
+    project: {
+      title: { es: 'TFG · El detector de EMIR', en: 'Undergraduate thesis · The EMIR detector' },
+      es: '¿Qué parte de la señal venía del propio detector? Analicé con Python imágenes del instrumento infrarrojo EMIR para caracterizar las propiedades del detector en el marco de su calibración fotométrica.',
+      en: 'How much of the signal came from the detector itself? I used Python to analyse images from EMIR, an infrared instrument, and characterise the detector’s properties as part of its photometric calibration.',
+    },
+    links: [{ name: 'Facultad de Ciencias · ULL', en: 'Faculty of Science · ULL', url: 'https://www.ull.es/centros/facultad-ciencias/' }],
+  },
+  {
+    id: 'data-science', stage: 8, icon: 'screen', ...uoc,
+    location: 'Barcelona · Campus virtual', locationEn: 'Barcelona · Virtual campus',
+    name: 'Universitat Oberta de Catalunya', shortName: 'UOC',
+    role: 'Máster en Ciencia de Datos y Big Data', roleEn: 'MSc in Data Science and Big Data', dates: { es: '2025', en: '2025' },
+    story: [
+      {
+        es: 'La física me había enseñado a construir modelos, contrastarlos con datos y entender sus límites. Quería aplicar esa forma de pensar al software. Desde La Palma estudié a distancia cómo visualizar datos y desarrollar modelos de aprendizaje automático.',
+        en: 'Physics taught me to build models, test them against data and understand their limits. I wanted to bring that way of thinking to software. Studying online from La Palma, I learned to visualise data and build machine learning models.',
+      },
+      {
+        es: 'Mientras trabajaba en el Cabildo de La Palma, desarrollé mi trabajo final y terminé el máster. Esta vez, las preguntas venían de una sala de conciertos.',
+        en: 'I worked on my thesis and finished the degree while working at the Cabildo de La Palma. This time, the questions came from a concert hall.',
+      },
+    ],
+    project: {
+      title: { es: 'TFM · Filarmonía de Madrid', en: 'Master’s thesis · Filarmonía de Madrid' },
+      es: '¿Cuántas entradas se venderían y qué públicos acudían a los conciertos? Con datos reales de taquilla, comparé métodos de previsión de ventas y segmentación de audiencias mediante series temporales y técnicas de agrupamiento.',
+      en: 'How many tickets would sell, and who was coming to the concerts? Using real box office data, I compared sales forecasting and audience segmentation methods through time series analysis and clustering.',
+    },
+    links: [{ name: 'Máster en Ciencia de Datos · UOC', en: 'Data Science master’s degree · UOC', url: 'https://www.uoc.edu/es/estudios/masters/master-universitario-data-science' }],
+  },
 ];
 ---
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
@@ -55,21 +107,23 @@ const places = [
     <path d="M8 54h48M12 54V24h15v-9h5v-4h19v43M10 44h44M17 29v4m5-4v4m-5 3v4m5-4v4m10-26v30m6-27v6m6-6v6m-6 3v6m6-6v6m-6 3v6m6-6v6M20 44v10m9-10v10m12-10v10"/>
   </symbol>
   <symbol id="external" viewBox="0 0 16 16"><path d="M3 13 13 3M4 3h9v9"/></symbol>
+  <symbol id="cap" viewBox="0 0 64 64"><path d="M5 26 32 13 59 26 32 39Z M16 32v12q16 12 32 0V32M56 28v16"/></symbol>
+  <symbol id="screen" viewBox="0 0 64 64"><path d="M10 44V16h44v28M4 44h56l-4 5H8Z M28 24l-6 6 6 6m8-12 6 6-6 6"/></symbol>
 </svg>
-<div id="work-map" hidden inert role="group" aria-label="Mi experiencia" data-aria-es="Mi experiencia" data-aria-en="My experience">
-  {places.map((place,i) => (
-    <div class="landmark" data-lat={place.lat} data-lon={place.lon}>
+<div id="work-map" hidden inert role="group" aria-label="Lugares interactivos" data-aria-es="Lugares interactivos" data-aria-en="Interactive places">
+  {places.map(place => (
+    <div class="landmark" data-stage={place.stage} data-lat={place.lat} data-lon={place.lon}>
       <svg class="leader" aria-hidden="true">
         <path/>
         <g><circle r="12"/><circle r="4"/><circle r="22" fill="transparent"/></g>
       </svg>
       <button class="map-stop" type="button" aria-haspopup="dialog" aria-controls="experience">
         <span class="miniature" aria-hidden="true">
-          <svg class="drawing"><use href={i ? '#palace' : '#dome'}/></svg>
+          <svg class="drawing"><use href={'#'+place.icon}/></svg>
           <canvas width="540" height="440"></canvas>
         </span>
-        <span class="map-place">{place.location}</span>
-        <span class="map-title">{place.name}<span class="open-plus" aria-hidden="true">+</span></span>
+        <span class="map-place" data-es={place.location} data-en={place.locationEn ?? place.location}>{place.location}</span>
+        <span class="map-title">{place.shortName ?? place.name}<span class="open-plus" aria-hidden="true">+</span></span>
       </button>
     </div>
   ))}
@@ -92,12 +146,16 @@ const places = [
     </figure>
     {places.map(place => (
       <article id={place.id} hidden>
-        <p class="map-place">{place.location}</p>
+        <p class="map-place" data-es={place.location} data-en={place.locationEn ?? place.location}>{place.location}</p>
         <h2 id={place.id + '-title'}>{place.name}<em>.</em></h2>
-        <p class="position">{place.role}<span data-es={place.dates.es} data-en={place.dates.en}>{place.dates.es}</span></p>
+        <p class="position"><b data-es={place.role} data-en={place.roleEn ?? place.role}>{place.role}</b><span data-es={place.dates.es} data-en={place.dates.en}>{place.dates.es}</span></p>
         {place.story.map(p => <p data-es={p.es} data-en={p.en}>{p.es}</p>)}
+        {place.project && <section class="thesis">
+          <h3 data-es={place.project.title.es} data-en={place.project.title.en}>{place.project.title.es}</h3>
+          <p data-es={place.project.es} data-en={place.project.en}>{place.project.es}</p>
+        </section>}
         <footer>
-          {place.links.map(link => <a href={link.url} target="_blank" rel="noopener noreferrer">{link.name}<svg viewBox="0 0 16 16" aria-hidden="true"><use href="#external"/></svg></a>)}
+          {place.links.map(link => <a href={link.url} target="_blank" rel="noopener noreferrer"><span data-es={link.name} data-en={link.en ?? link.name}>{link.name}</span><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#external"/></svg></a>)}
         </footer>
         <button type="button" class="back-map" data-es="Volver al mapa" data-en="Back to the map">Volver al mapa</button>
       </article>

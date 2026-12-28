@@ -1,0 +1,97 @@
+---
+import '../styles/education.css';
+
+const chapters = [
+  {
+    label: { es: 'Formación académica', en: 'Education' },
+    title: { es: 'Siempre quise saber por qué', en: 'I always wanted to know why' },
+    intro: { es: 'Esa curiosidad me llevó a estudiar ciencias. Para entender un poco mejor cómo funciona el universo, crucé el mar hasta Tenerife.', en: 'That curiosity drew me to science. To understand a little more about how the universe works, I crossed the water to Tenerife.' },
+  },
+  {
+    label: { es: 'La Laguna · 2021', en: 'La Laguna · 2021' },
+    title: { es: 'Grado en Física', en: 'BSc in Physics' },
+    intro: { es: 'En la Universidad de La Laguna descubrí Python. Empecé con pequeños scripts y acabé usándolo para estudiar cómo captamos la luz de las estrellas.', en: 'I discovered Python at the University of La Laguna. I started with small scripts and ended up using it to study how we capture starlight.' },
+    action: { es: 'Descubre mi TFG', en: 'Explore my undergraduate thesis', target: 'physics' },
+  },
+  {
+    label: { es: 'La Palma · Barcelona', en: 'La Palma · Barcelona' },
+    title: { es: 'Esta vez viajé desde casa', en: 'This time I travelled from home' },
+    intro: { es: 'Seguí experimentando con Python. Quería combinar lo que había aprendido en Física con el desarrollo de software, así que me matriculé en un máster online en la UOC.', en: 'I kept experimenting with Python. I wanted to bring physics and software development together, so I enrolled in an online master’s degree at the UOC.' },
+  },
+  {
+    label: { es: 'UOC · A distancia · 2025', en: 'UOC · Online · 2025' },
+    title: { es: 'Máster en Ciencia de Datos', en: 'MSc in Data Science' },
+    intro: { es: 'Desde La Palma aprendí a visualizar datos y a construir modelos de aprendizaje automático. Hice mi TFM y terminé el máster mientras trabajaba en el Cabildo.', en: 'From La Palma, I learned to visualise data and build machine learning models. I completed my thesis and the degree while working at the island council.' },
+    action: { es: 'Descubre mi TFM', en: 'Explore my master’s thesis', target: 'data-science' },
+  },
+  {
+    label: { es: 'De vuelta en La Palma', en: 'Back on La Palma' },
+    title: { es: 'Sigo aprendiendo', en: 'Still learning' },
+    action: { es: 'Ver formación complementaria', en: 'Explore further training', target: 'training' },
+  },
+];
+const courses = [
+  {
+    name: 'Agentic AI Nanodegree', provider: 'Udacity',
+    es: 'En el plan de formación de GRANTECAN de 2025 aprendí a diseñar, desarrollar y coordinar agentes basados en modelos de lenguaje.',
+    en: 'As part of GRANTECAN’s 2025 training programme, I learned to design, build and coordinate agents powered by language models.',
+  },
+  {
+    name: 'Google Data Analytics', provider: 'Coursera',
+    es: 'Ocho cursos de Google sobre cómo preparar, limpiar, analizar y visualizar datos, interpretar los resultados y usarlos para tomar decisiones.',
+    en: 'Eight Google courses on preparing, cleaning, analysing and visualising data, then interpreting the results to guide decisions.',
+  },
+  {
+    name: 'Python para Ciencia de Datos', titleEn: 'Python for Data Science', provider: 'Udemy',
+    es: 'Análisis y procesamiento de datos con NumPy y pandas, junto con los fundamentos del aprendizaje automático y el aprendizaje profundo.',
+    en: 'Data analysis and processing with NumPy and pandas, alongside the foundations of machine learning and deep learning.',
+  },
+  {
+    name: 'Kubernetes: de principiante a experto', titleEn: 'Kubernetes from Beginner to Expert', provider: 'Udemy',
+    es: 'En GRANTECAN estudié cómo orquestar contenedores y gestionar aplicaciones distribuidas para entender mejor la infraestructura del lago de datos del telescopio.',
+    en: 'At GRANTECAN, I studied container orchestration and distributed applications to better understand the infrastructure behind the telescope’s data lake.',
+  },
+  {
+    name: 'Claude Code in Action', provider: 'Anthropic',
+    es: 'Formación oficial sobre Claude Code y la configuración de agentes de programación, con gestión de contexto, herramientas, MCP, skills y hooks.',
+    en: 'Official training in Claude Code and configuring coding agents, covering context management, tools, MCP, skills and hooks.',
+  },
+];
+---
+<div id="education" hidden>
+  <div class="study-shade"></div>
+  <div class="flight" hidden>
+    <svg class="flight-arc" aria-hidden="true">
+      <path class="arc-glow" pathLength="1"></path>
+      <path class="arc-line" pathLength="1"></path>
+      <circle class="signal" r="4"/>
+    </svg>
+    <span class="origin">La Palma</span>
+    <button type="button" class="destination"></button>
+  </div>
+  {chapters.map((chapter, i) => (
+    <section class="study" data-step={i + 5} hidden>
+      <p class="place"><span data-en={chapter.label.en} data-es={chapter.label.es}>{chapter.label.es}</span></p>
+      <h2><span data-es={chapter.title.es} data-en={chapter.title.en}>{chapter.title.es}</span><em>.</em></h2>
+      {chapter.intro && <p class="intro" data-es={chapter.intro.es} data-en={chapter.intro.en}>{chapter.intro.es}</p>}
+      {chapter.action && (
+        <button type="button" class="study-action" data-detail={chapter.action.target} aria-haspopup="dialog">
+          <span data-es={chapter.action.es} data-en={chapter.action.en}>{chapter.action.es}</span>
+          <span class="open-plus" aria-hidden="true">+</span>
+        </button>
+      )}
+    </section>
+  ))}
+</div>
+<dialog id="training" aria-labelledby="training-title">
+  <form method="dialog"><button aria-label="Cerrar" data-aria-es="Cerrar" data-aria-en="Close">×</button></form>
+  <p class="place"><span data-es="Formación complementaria" data-en="Further training">Formación complementaria</span></p>
+  <h2 id="training-title"><span data-es="Sigo aprendiendo" data-en="Still learning">Sigo aprendiendo</span><em>.</em></h2>
+  <p class="ongoing" data-es="En el máster me fascinó el aprendizaje automático. Mientras estudiaba redes neuronales y aprendizaje profundo, la IA generativa empezó a cambiar cómo escribimos software. Quise entender cómo funcionaba y qué podía construir con ella." data-en="Machine learning fascinated me during my degree. As I studied neural networks and deep learning, generative AI began changing how we write software. I wanted to understand how it worked and what I could build with it.">En el máster me fascinó el aprendizaje automático. Mientras estudiaba redes neuronales y aprendizaje profundo, la IA generativa empezó a cambiar cómo escribimos software. Quise entender cómo funcionaba y qué podía construir con ella.</p>
+  {courses.map(course => (
+    <details name="courses">
+      <summary><span data-es={course.name} data-en={course.titleEn ?? course.name}>{course.name}</span><small>{course.provider}</small></summary>
+      <p data-es={course.es} data-en={course.en}>{course.es}</p>
+    </details>
+  ))}
+</dialog>

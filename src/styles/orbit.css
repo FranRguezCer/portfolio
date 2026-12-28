@@ -31,7 +31,7 @@ button {
   -webkit-tap-highlight-color: transparent;
 }
 button:focus-visible, a:focus-visible { outline: 2px solid var(--sky); outline-offset: 4px; }
-#journey { height: 500vh; height: 500svh; }
+#journey { height: 1000vh; height: 1000svh; }
 .viewport {
   position: fixed;
   inset: 0;
@@ -202,6 +202,7 @@ em { color: var(--sky); font-style: normal; }
 #advance.end .arrow { transform: rotate(180deg); }
 #advance.end .go, #advance:not(.end) .back, .swipe { display: none; }
 #advance:not(.island) .explore, #advance.island .go { display: none; }
+#advance:not(.work) .study-next, #advance.work .go { display: none; }
 nav { gap: 14px; color: #aab4c4; font-size: 12px; font-variant-numeric: tabular-nums; letter-spacing: .05em; }
 #step { color: white; font-weight: 550; }
 .steps button { padding: 0 3px; width: clamp(34px, 3.4vw, 60px); }
@@ -252,7 +253,7 @@ dialog a { color: var(--sky); text-underline-offset: 3px; }
 }
 @media (max-width: 680px) {
   #advance .go { display: none; }
-  #advance:not(.end, .island) .swipe { display: inline; }
+  #advance:not(.end, .island, .work) .swipe { display: inline; }
   .seg { font-size: 12px; }
   .signature { font-size: 14px; gap: 8px; }
   .seg svg { display: none; }

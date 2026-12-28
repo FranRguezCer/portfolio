@@ -1,6 +1,7 @@
 ---
 import '../styles/orbit.css';
 import IslandWork from '../components/IslandWork.astro';
+import Education from '../components/Education.astro';
 
 const base = import.meta.env.BASE_URL;
 const stops = [
@@ -9,6 +10,11 @@ const stops = [
   { es: 'Islas Canarias', en: 'Canary Islands' },
   { es: 'La Palma', en: 'La Palma' },
   { es: 'Mi experiencia', en: 'My experience' },
+  { es: 'Formación académica', en: 'Education' },
+  { es: 'Física · ULL', en: 'Physics · ULL' },
+  { es: 'Conexión con Barcelona', en: 'Connecting to Barcelona' },
+  { es: 'Ciencia de Datos · UOC', en: 'Data Science · UOC' },
+  { es: 'Formación complementaria', en: 'Further training' },
 ];
 ---
 <!doctype html>
@@ -49,7 +55,7 @@ const stops = [
         </header>
 
         <div class="story" aria-live="polite">
-          {stops.slice(0, -1).map((stop, i) => (
+          {stops.slice(0, 4).map((stop, i) => (
             <section class:list={['chapter', 'chapter-' + i]} aria-hidden={i !== 0 ? 'true' : 'false'}>
               <p class="place"><span data-en={stop.en} data-es={stop.es}>{stop.es}</span></p>
               {i === 0 && <>
@@ -90,12 +96,14 @@ const stops = [
         </aside>
 
         <IslandWork />
+        <Education />
         <div class="controls">
           <button id="advance" type="button">
             <span class="arrow"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3.5v16m-6.5-6.4 6.5 6.5 6.5-6.5"/></svg></span>
             <span class="go" data-es="Haz scroll para explorar" data-en="Scroll to explore">Haz scroll para explorar</span>
             <span class="swipe" data-es="Desliza" data-en="Swipe up">Desliza</span>
             <span class="explore" data-es="Explorar mi experiencia" data-en="Explore my experience">Explorar mi experiencia</span>
+            <span class="study-next" data-es="Mi formación" data-en="My education">Mi formación</span>
             <span class="back" data-es="Volver al inicio" data-en="Back to the start">Volver al inicio</span>
           </button>
           <nav aria-label="Etapas del viaje" data-aria-es="Etapas del viaje" data-aria-en="Journey stops">

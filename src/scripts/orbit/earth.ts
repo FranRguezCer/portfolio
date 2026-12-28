@@ -60,6 +60,8 @@ export async function createGlobe(canvas: HTMLCanvasElement, wake: () => void) {
     spain: { value: empty }, spainNight: { value: empty },
     islands: { value: empty }, islandsNight: { value: empty },
     palma: { value: empty }, palmaNight: { value: empty },
+    tenerife: { value: empty }, laguna: { value: empty }, barcelona: { value: empty },
+    studyReady: { value: new Vector3() }, degrees: { value: 0 },
     sun: { value: new Vector3() }, daylight: { value: 0 }, zoom: { value: 0 }, drift: { value: 0 },
     ready: { value: new Vector3() },
   };
@@ -68,16 +70,17 @@ export async function createGlobe(canvas: HTMLCanvasElement, wake: () => void) {
   scene.add(globe);
 
   // Upload regional textures only as we approach them, with a soft transition.
-  const retryAfter = [0, 0, 0];
-  const loaded = [Infinity, Infinity, Infinity];
-  const maps = ['spain', 'islands', 'palma'] as const;
+  const maps = ['spain', 'islands', 'palma', 'tenerife', 'laguna', 'barcelona'] as const;
+  const thresholds = [.02, .65, 1.65, 3.78, 4.65, 6.55];
+  const retryAfter = maps.map(() => 0);
+  const loaded = maps.map(() => Infinity);
   function requestMap(i: number) {
     if (performance.now() < retryAfter[i]) return;
     retryAfter[i] = Infinity;
     const name = maps[i];
-    Promise.all([load(name), load(name + '-night').then(intensity)]).then(([color, lights]) => {
+    Promise.all([load(name), i < 3 ? load(name + '-night').then(intensity) : undefined]).then(([color, lights]) => {
       uniforms[name].value = color;
-      uniforms[(name + 'Night') as 'spainNight' | 'islandsNight' | 'palmaNight'].value = lights;
+      if (lights) uniforms[(name + 'Night') as 'spainNight' | 'islandsNight' | 'palmaNight'].value = lights;
       loaded[i] = performance.now();
       wake();
     }).catch(() => { retryAfter[i] = performance.now() + 30_000; });
@@ -99,12 +102,14 @@ export async function createGlobe(canvas: HTMLCanvasElement, wake: () => void) {
     uniforms.daylight.value += (sun.daylight - uniforms.daylight.value) * fade;
     lastTime = time;
     for (let i = 0; i < maps.length; i++) {
-      if (progress >= Math.max(.02, i - .35)) requestMap(i);
-      uniforms.ready.value.setComponent(i, smooth(0, 360, time - loaded[i]));
+      if (progress >= thresholds[i]) requestMap(i);
+      const readiness = i < 3 ? uniforms.ready : uniforms.studyReady;
+      readiness.value.setComponent(i % 3, smooth(0, 360, time - loaded[i]));
     }
     const drift = reduced ? 0 : time * .00000058;
     uniforms.drift.value = drift % 1;
     uniforms.zoom.value = progress;
+    uniforms.degrees.value = span * 180 / Math.PI;
     const turn = Math.sin(drift * 62) * 2.4 * (1 - smooth(0, .6, progress));
     globe.rotation.set(lat * Math.PI / 180, -(90 + lon + turn) * Math.PI / 180, 0, 'XYZ');
     camera.position.z = distance;

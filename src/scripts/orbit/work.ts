@@ -1,4 +1,4 @@
-import { smooth, type Frame } from './view';
+import { project, smooth, type Frame } from './view';
 
 export function initWork(wake: () => void) {
   const map = document.querySelector<HTMLElement>('#work-map')!;
@@ -8,6 +8,7 @@ export function initWork(wake: () => void) {
   const tools = modal.querySelector('figcaption')!;
   const canvas = modal.querySelector('canvas')!;
   const pins = [...map.querySelectorAll<HTMLElement>('.landmark')].map(element => ({
+    element, stage: Number(element.dataset.stage),
     lon: Number(element.dataset.lon), lat: Number(element.dataset.lat),
     mark: element.querySelector('g')!,
     line: element.querySelector('path')!,
@@ -17,7 +18,7 @@ export function initWork(wake: () => void) {
   let selected = 0;
   let angle = 0;
   let started = false;
-  let models: ReturnType<typeof import('./models').createModels> | undefined;
+  let models: Awaited<ReturnType<typeof import('./models').createModels>> | undefined;
   let pending = 0;
 
   function redraw() {
@@ -35,7 +36,7 @@ export function initWork(wake: () => void) {
     started = true;
     try {
       const { createModels } = await import('./models');
-      models = createModels();
+      models = await createModels();
       pins.forEach(({ thumb }, i) => {
         models!.draw(i, thumb, 0, true);
         thumb.parentElement!.classList.add('ready');
@@ -52,16 +53,18 @@ export function initWork(wake: () => void) {
       button.focus({ preventScroll: true });
       button.click();
     });
-    button.addEventListener('click', () => {
+    function open() {
       selected = index;
       angle = 0;
       articles.forEach((article, i) => article.hidden = i !== index);
       modal.setAttribute('aria-labelledby', articles[index].id + '-title');
-      figure.querySelector('use')!.setAttribute('href', index ? '#palace' : '#dome');
+      figure.querySelector('use')!.setAttribute('href', button.querySelector('use')!.getAttribute('href')!);
       modal.showModal();
       modal.scrollTop = 0;
       redraw();
-    });
+    }
+    button.addEventListener('click', open);
+    document.querySelector('[data-detail="' + articles[index].id + '"]')?.addEventListener('click', open);
   });
   modal.querySelectorAll('.dismiss, .back-map').forEach(button => {
     button.addEventListener('click', () => modal.close());
@@ -103,29 +106,31 @@ export function initWork(wake: () => void) {
   new ResizeObserver(redraw).observe(canvas);
 
   function update(frame: Frame) {
-    const { width, height, progress, x, y, span, lon, lat } = frame;
+    const { width, height, progress } = frame;
     if (!started && progress > 2.85) void load();
-    map.hidden = progress <= 3.48;
+    const stage = Math.round(progress);
+    map.hidden = !pins.some(pin => pin.stage === stage);
     if (map.hidden) return;
-    const reveal = smooth(3.48, 3.88, progress);
+    const reveal = stage === 4 ? smooth(3.5, 3.88, progress) * (1-smooth(4.06,4.42,progress))
+      : 1 - smooth(.08, .36, Math.abs(progress - stage));
+    map.classList.toggle('campus', stage > 4);
     map.inert = reveal < .25;
     map.style.opacity = String(reveal);
 
-    // Local tangent plane at the centre of the island, shared with the static map.
-    const sy = height * Math.PI / (180 * span);
-    const sx = sy * Math.cos(lat * Math.PI / 180);
     const narrow = width / height <= 1.1;
-    pins.forEach(({ lon: lng, lat: latitude, line, mark, thumb, button }, i) => {
-      const px = x * width + (lng - lon) * sx;
-      const py = y * height - (latitude - lat) * sy;
+    pins.forEach((pin, i) => {
+      const { element, line, mark, thumb, button } = pin;
+      element.hidden = pin.stage !== stage;
+      if (element.hidden) return;
+      const {x: px, y: py} = project(frame,pin);
       const anchor = thumb.parentElement!;
-      const dx = button.offsetLeft + anchor.offsetWidth * (narrow || !i ? .43 : -.43);
+      const dx = button.offsetLeft + anchor.offsetWidth * ((narrow && stage === 4) || !i ? .43 : -.43);
       const dy = button.offsetTop - button.offsetHeight / 2 + anchor.offsetHeight * .56;
-      const elbow = narrow ? (i ? .91 : .52) * width : (px + dx) * .5;
+      const elbow = narrow && stage === 4 ? (i ? .91 : .52) * width : (px + dx) * .5;
       mark.setAttribute('transform', 'translate(' + px + ' ' + py + ')');
-      const bendY = narrow ? py + (i ? .07 : -.07) * height : dy;
+      const bendY = narrow && stage === 4 ? py + (i ? .07 : -.07) * height : dy;
       line.setAttribute('d', `M${px} ${py} L${elbow} ${bendY} V${dy} H${dx}`);
     });
   }
-  return { update, open: () => modal.open };
+  return { update };
 }

@@ -1,5 +1,7 @@
 export const mix = (a: number, b: number, t: number) => a + (b - a) * t;
-export const finalStage = 4;
+export const finalStage = 9;
+export const anchieta = { lon: -16.3209, lat: 28.4818 };
+export const uoc = { lon: 2.1946, lat: 41.4066 };
 export function smooth(start: number, end: number, value: number) {
   const x = Math.max(0, Math.min(1, (value - start) / (end - start)));
   return x * x * (3 - 2 * x);
@@ -14,22 +16,44 @@ export function framing(progress: number, width: number, height: number) {
   const radians = Math.PI / 180;
   // Span is the vertical extent at the point under the camera, in Earth radii.
   // Interpolating it logarithmically makes a kilometre feel the same at each scale.
+  const islands = {
+    lon: -17.04, lat: 28.50, span: radians * Math.max(1.45, (portrait ? 2.18 : 3.36) / aspect),
+    x: portrait ? .5 : .665, y: portrait ? .34 : .5,
+  };
+  const online = {
+    lon: -7.8, lat: 35, span: radians * Math.max(portrait ? 33 : 20, (portrait ? 23.8 : 32) / aspect),
+    x: portrait ? .5 : .626, y: portrait ? .327 : .5,
+  };
   const path = [
     { lon: -16, lat: 18, span: initialSpan, x: portrait ? .50 : .711, y: portrait ? .323 : .504 },
     { lon: -3.8, lat: 40, span: radians * Math.max(17, 15 / aspect), x: portrait ? .5 : .675, y: portrait ? .335 : .50 },
     { lon: -15.85, lat: 28.36, span: radians * Math.max(3.75, (portrait ? 5.85 : 9.3) / aspect), x: portrait ? .5 : .615, y: portrait ? .328 : .56 },
     { lon: -17.846, lat: 28.65, span: radians * (portrait ? 1.18 : .63), x: portrait ? .5 : .304, y: portrait ? .275 : .5 },
     { lon: -17.846, lat: 28.65, span: radians * (portrait ? Math.max(.88, .345 / aspect) : .535), x: .5, y: .5 },
+    islands,
+    { ...anchieta, span: radians * (portrait ? .29 : .208), x: portrait ? .30 : .544, y: portrait ? .35 : .50 },
+    online,
+    { ...uoc, span: radians * (portrait ? .173 : .137), x: portrait ? .30 : .553, y: portrait ? .35 : .50 },
+    { lon: -17.846, lat: 28.65, span: radians * (portrait ? Math.max(.74, .36 / aspect) : .52), x: .5, y: .5 },
   ];
   const segment = Math.min(finalStage - 1, Math.floor(progress));
-  const a = path[segment], b = path[segment + 1];
-  const t = smooth(0, 1, progress - segment);
-  // Pan early enough that the next subject never leaves the frame during a dive.
-  const aim = 1 - Math.pow(1 - t, [1.55, 1.8, 2.15, 1][segment]);
+  let a = path[segment], b = path[segment + 1];
+  let t = smooth(0, 1, progress - segment);
+  // Return to the Canaries before following the virtual connection. Pull back
+  // over the peninsula on the way home, keeping both flights reversible.
+  if (segment === 6 || segment === 8) {
+    const split = segment === 6 ? 6.43 : 8.44;
+    const via = segment === 6 ? { ...station, x: .5, y: .5, span: radians * (portrait ? 2.45 : 1.68) } : online;
+    if (progress < split) { b = via; t = smooth(segment, split, progress); }
+    else { a = via; t = smooth(split, segment+1, progress); }
+  }
   // Recenter La Palma before the final close-up so its coastline stays in view.
   const pan = segment === 3 ? smooth(3, 3.68, progress) : t;
   const zoom = segment === 3 ? smooth(3.28, 4, progress) : t;
   const span = Math.exp(mix(Math.log(a.span), Math.log(b.span), zoom));
+  // Traverse most of the distance when the camera is high above the islands.
+  const aim = segment < 4 ? 1 - Math.pow(1 - t, [1.55, 1.8, 2.15, 1][segment])
+    : Math.abs(b.span - a.span) < .00001 ? t : (span - a.span) / (b.span - a.span);
   const distance = 1 + (orbitDistance - 1) * Math.pow(span / initialSpan, .72);
   return {
     width, height, span, distance, progress,
@@ -39,6 +63,19 @@ export function framing(progress: number, width: number, height: number) {
   };
 }
 export type Frame = ReturnType<typeof framing>;
+
+// Project coordinates with the same spherical camera as the Three.js globe.
+export function project(frame: Frame, location: { lon: number; lat: number }) {
+  const rad = Math.PI / 180;
+  const lon = rad * (location.lon - frame.lon);
+  const lat = rad * location.lat, center = rad * frame.lat;
+  const x = Math.cos(lat) * Math.sin(lon);
+  const z = Math.cos(lat) * Math.cos(lon);
+  const y = Math.sin(lat) * Math.cos(center) - z * Math.sin(center);
+  const depth = frame.distance - (Math.sin(lat) * Math.sin(center) + z * Math.cos(center));
+  const pixels = (frame.distance - 1) * frame.height / (frame.span * depth);
+  return { x: frame.width * frame.x + x * pixels, y: frame.height * frame.y - y * pixels };
+}
 
 export type SunTimes = { sunrise: number; sunset: number };
 const hour = 3_600_000;

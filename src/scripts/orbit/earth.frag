@@ -11,6 +11,9 @@ uniform sampler2D world, worldNight, clouds;
 uniform sampler2D spain, spainNight;
 uniform sampler2D islands, islandsNight;
 uniform sampler2D palma, palmaNight;
+uniform sampler2D tenerife, laguna, barcelona;
+uniform float degrees;
+uniform vec3 studyReady;
 uniform vec3 ready;
 
 float border(vec2 uv) {
@@ -22,6 +25,25 @@ float noise(vec2 p) {
   vec3 q = fract(vec3(p.xyx) * vec3(.1031, .1030, .0973));
   q += dot(q, q.yzx + 33.33);
   return fract((q.x + q.y) * q.z);
+}
+
+// Orthophotos with a coastal mask. Reuse the surrounding ocean and the
+// regional night-light measurements while zooming into individual cities.
+void campusMap(sampler2D source, vec2 uv, float readyLevel, inout vec3 day, inout float water, inout float light) {
+  float blend = border(uv) * readyLevel;
+  if (blend <= 0.) return;
+  vec4 photo = texture2D(source, uv);
+  vec3 terrain = clamp((photo.rgb - .36) * 1.29 + .34, 0., 1.);
+  terrain *= vec3(1., 1.08, 1.09);
+  // Keep the continuous bathymetry in the wide view. Only replace coastal
+  // water at street scale where the regional raster would look pixelated.
+  float nearCoast = 1. - smoothstep(.38, 1.25, degrees);
+  vec3 sea = mix(day, vec3(.024,.135,.235) + .13 * day, nearCoast);
+  day = mix(day, mix(sea, terrain, photo.a), blend);
+  water = mix(water, 1. - photo.a, blend);
+  float city = noise(floor(uv * vec2(1200., 800.)));
+  float windows = smoothstep(.36, .65, photo.g) * smoothstep(.86, .99, city);
+  light = mix(light, (.10 * light + windows * .55) * photo.a, blend * max(photo.a, nearCoast));
 }
 
 void main() {
@@ -38,7 +60,7 @@ void main() {
   vec2 island = (geo - vec2(-18.2, 28.35)) / vec2(.7, .6);
   float region = smoothstep(.1, .7, zoom) * border(iberia) * ready.x;
   float coast = smoothstep(1.05, 1.8, zoom) * border(canaries) * ready.y;
-  float closeup = smoothstep(2.12, 2.85, zoom) * ready.z;
+  float closeup = smoothstep(2.12, 2.85, zoom) * ready.z * (1. - smoothstep(3., 9., degrees));
   if (region > 0.) {
     albedo = mix(albedo, texture2D(spain, iberia).rgb, region);
     light = mix(light, texture2D(spainNight, iberia).r, region);
@@ -69,10 +91,15 @@ void main() {
     light = mix(light, lights * (.45 + specks) * (1.0 - sea * .93), closeup * border(island));
   }
 
+  if (zoom > 4.) {
+    campusMap(tenerife, (geo - vec2(-16.98, 27.88)) / vec2(1.12,.90), studyReady.x, day, water, light);
+    campusMap(laguna, (geo - vec2(-16.56, 28.32)) / vec2(.52,.32), studyReady.y * (1. - smoothstep(.35,1.3,degrees)), day, water, light);
+    campusMap(barcelona, (geo - vec2(1.99, 41.28)) / vec2(.41,.24), studyReady.z * (1. - smoothstep(.33,1.,degrees)), day, water, light);
+  }
   // Keep the globe's geographic terminator, then transition to local solar
   // times as the archipelago fills the view.
   float solar = dot(normalize(vSurface), sun);
-  float regional = smoothstep(1.35, 2., zoom);
+  float regional = smoothstep(1.35, 2., zoom) * (1. - smoothstep(3., 10., distance(geo, vec2(-17.,28.5))));
   float noon = mix(smoothstep(-.105, .085, solar), daylight, regional);
   float twilight = 4. * noon * (1. - noon);
   float key = dot(n, normalize(vec3(-.72, .68, .47)));
@@ -91,7 +118,9 @@ void main() {
   float wisps = texture2D(clouds, band + vec2(.252 + drift, .378)).r;
   float lowCloud = texture2D(clouds, geo * vec2(.19, .38) + vec2(3.82 + drift, -10.38)).r;
   float deck = mix(high, .58 * smoothstep(.30, 1., wisps), smoothstep(.48, 1.64, zoom));
-  deck = mix(deck, smoothstep(.26, .96, lowCloud) * .43 * smoothstep(.19, .39, length(island - .5)), closeup);
+  float localCloud = smoothstep(.26, .96, lowCloud) * .43 * smoothstep(.19, .39, length(island - .5));
+  deck = mix(deck, localCloud, closeup);
+  deck *= 1. - .9 * smoothstep(4.1, 5., zoom) * (1. - smoothstep(8.35, 9., zoom));
   lit *= 1. - .32 * shadow * (1. - smoothstep(.15, 1.1, zoom));
   lit = mix(lit, vec3(.99, .998, 1.) * clamp(lambert + .1, .28, 1.09), deck * .97);
 

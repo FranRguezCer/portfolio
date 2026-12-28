@@ -2,6 +2,7 @@ import { initLocal } from './local';
 import { followScroll, scrollTarget } from './motion';
 import { finalStage, framing, smooth, sunlight, type Frame } from './view';
 import { initWork } from './work';
+import { initEducation } from './education';
 
 const viewport = document.querySelector<HTMLElement>('.viewport')!;
 const canvas = document.querySelector<HTMLCanvasElement>('#earth')!;
@@ -15,6 +16,7 @@ const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('.steps 
 const advance = document.querySelector<HTMLButtonElement>('#advance')!;
 const dialog = document.querySelector<HTMLDialogElement>('dialog[aria-labelledby="credits"]')!;
 const work = initWork(wake);
+const showEducation = initEducation(wake, go);
 const local = document.querySelector<HTMLElement>('#local')!;
 const { showLocal, getSunTimes } = initLocal();
 const preview = new URLSearchParams(location.search).get('luz');
@@ -55,15 +57,17 @@ function showFallback(frame: Frame, stage: number) {
     { name: 'spain', west: -40, north: 65, dx: 60, dy: 55 },
     { name: 'islands', west: -23, north: 34, dx: 14, dy: 11 },
     { name: 'palma', west: -18.2, north: 28.95, dx: .7, dy: .6 },
+    { name: 'laguna', west: -16.56, north: 28.64, dx: .52, dy: .32 },
+    { name: 'barcelona', west: 1.99, north: 41.52, dx: .41, dy: .24 },
   ];
-  const map = maps[stage];
+  const map = maps[[0,1,2,3,3,2,4,1,5,3][stage]];
   const sy = height * Math.PI / (180 * span);
   const sx = sy * Math.cos(lat * Math.PI / 180);
   const globe = stage === 0;
   fallback.className = globe ? 'visible globe' : 'visible';
   const base = import.meta.env.BASE_URL + 'orbit/' + map.name;
   fallback.style.backgroundImage = 'url("' + base + '.webp")';
-  fallback.style.setProperty('--lights', 'url("' + base + '-night.webp")');
+  fallback.style.setProperty('--lights', stage === 6 || stage === 8 ? 'none' : 'url("' + base + '-night.webp")');
   fallback.style.backgroundSize = globe ? '' : map.dx * sx + 'px ' + map.dy * sy + 'px';
   fallback.style.backgroundPosition = globe ? '' : (width * x - (lon - map.west) * sx) + 'px ' + (height * y - (map.north - lat) * sy) + 'px';
   fallback.style.width = fallback.style.height = globe ? 2 * radius + 'px' : '100%';
@@ -105,7 +109,7 @@ function render(time: number) {
   }
   const fading = !contextLost && draw?.(frame, time, reduced, sun);
   if ((!reduced && progress !== target) || fading) wake();
-  else if (!document.hidden && !work.open()) idle = window.setTimeout(wake, reduced || !draw || contextLost ? 5_000 : 60);
+  else if (!document.hidden && !document.querySelector('dialog[open]')) idle = window.setTimeout(wake, reduced || !draw || contextLost ? 5_000 : 60);
 }
 
 function updateStory(frame: Frame, reduced: boolean) {
@@ -120,8 +124,9 @@ function updateStory(frame: Frame, reduced: boolean) {
       if (i === stage) button.setAttribute('aria-current', 'step');
       else button.removeAttribute('aria-current');
     });
-    document.querySelector('#step')!.textContent = '0' + (stage + 1);
+    document.querySelector('#step')!.textContent = String(stage + 1).padStart(2,'0');
     advance.classList.toggle('island', stage === 3);
+    advance.classList.toggle('work', stage === 4);
     advance.classList.toggle('end', stage === finalStage);
     showLocal(stage);
   }
@@ -144,7 +149,8 @@ function updateStory(frame: Frame, reduced: boolean) {
   shade.style.setProperty('--veil', 100 * (1 - smooth(2.07, 2.59, progress)) + '%');
   shade.style.setProperty('--east', 100 * smooth(2.23, 2.78, progress) * (1 - smooth(3.12,3.55,progress)) + '%');
   work.update(frame);
-  if (!draw || contextLost) showFallback(progress >= 3 ? frame : framing(stage, width, height), Math.min(3,stage));
+  showEducation(frame);
+  if (!draw || contextLost) showFallback(progress >= 3 && progress <= 4 ? frame : framing(stage, width, height), stage);
 }
 
 function resize() {
@@ -175,15 +181,19 @@ buttons.forEach((el, i) => el.addEventListener('click', () => go(i)));
 advance.addEventListener('click', () => go((active + 1) % buttons.length));
 document.querySelector('#restart')!.addEventListener('click', () => go(0));
 document.querySelector('.info')!.addEventListener('click', () => dialog.showModal());
+dialog.addEventListener('close',wake);
 dialog.addEventListener('click', e => {
   if (e.target === dialog && !dialog.matches(':hover')) dialog.close();
 });
 window.addEventListener('scroll', wake, { passive: true });
-window.addEventListener('hashchange', () => {
-  if (location.hash === '#experiencia') go(finalStage);
-});
+const routes = new Map([['#experiencia',4], ['#formacion',5], ['#ull',6], ['#uoc',8], ['#cursos',finalStage]]);
+function visitHash() {
+  const step = routes.get(location.hash);
+  if (step !== undefined) go(step);
+}
+window.addEventListener('hashchange', visitHash);
 window.addEventListener('keydown', event => {
-  if (!dialog.open && !work.open() && (event.key === 'Home' || event.key === 'End')) {
+  if (!document.querySelector('dialog[open]') && (event.key === 'Home' || event.key === 'End')) {
     destination = event.key === 'Home' ? 0 : finalStage;
   }
 });
@@ -197,7 +207,7 @@ canvas.addEventListener('webglcontextrestored', () => {
   wake();
 });
 resize();
-if (location.hash === '#experiencia') go(finalStage);
+visitHash();
 let progress = scrollTarget(window.scrollY / distance);
 if (canvas.getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'high-performance' })) {
   import('./earth')

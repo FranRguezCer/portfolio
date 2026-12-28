@@ -2,6 +2,7 @@ import {
   Box3, BoxGeometry, BufferGeometry, Color, CylinderGeometry, DirectionalLight, DoubleSide,
   Float32BufferAttribute, Group, HemisphereLight, IcosahedronGeometry, InstancedMesh,
   MeshPhongMaterial, Object3D, OrthographicCamera, PCFShadowMap, Scene, Vector3, WebGLRenderer,
+  Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace, TextureLoader, type Texture,
 } from 'three';
 
 const tau = Math.PI * 2;
@@ -232,9 +233,123 @@ function palace() {
   return k.build();
 }
 
+// The two wings of the Physics and Mathematics building at Anchieta enclose
+// a courtyard. Its white corner tower faces the terracotta entrance plaza.
+function faculty() {
+  const k = new Kit();
+  const plaster = 0xfff9ed, shade = 0xf0ebdf, glass = 0x3c5362;
+  k.block(stone,0,-.116,0,4.82,.226,3.98);
+  k.block(0xcd8972,0,.013,0,4.85,.055,4.01);
+  k.block(0x759051,.65,.065,-.76,3.28,.05,2.13);
+  k.block(0xbdb6a4,.72,.07,.17,3.25,.04,.48);
+  // One long wing, one short wing and a lower gallery behind each.
+  k.block(plaster,-1.62,1.34,-.24,1.03,2.6,3.08);
+  k.block(shade,.30,1.14,.873,3.25,2.18,.79);
+  k.block(shade,.23,.49,.332,3.24,.84,.42);
+  k.block(shade,-.982,.49,-.50,.39,.84,2.19);
+  for (const [x,z,w,d,y] of [[-1.62,-.24,1.03,3.08,2.64],[.305,.873,3.25,.79,2.23]]) {
+    k.block(0xc8c0ac,x,y,z,w,.03,d);
+    for (const side of [-1,1]) {
+      k.block(plaster,x+side*w/2,y+.04,z,.037,.13,d);
+      k.block(plaster,x,y+.04,z+side*d/2,w,.13,.037);
+    }
+  }
+  k.block(plaster,-1.64,1.37,1.303,1.12,2.72,.19);
+  k.part(drum,0xe8e5db,-1.46,2.71,1.02,.216,.13,.216);
+  k.part(drum,0x939793,-1.46,2.78,1.02,.162,.024,.162);
+  k.block(glass,-1.63,2.34,1.405,.14,.14,.025);
+  for (let i=0;i<3;i++) k.block(stone,-1.61,.91-.068*i,1.407,[.45,.29,.55][i],.02,.014);
+  k.block(dark,-.962,.305,1.285,.235,.532,.04);
+  for (let i=0;i<9;i++) {
+    const x = -.88 + i*.323;
+    for (let row=0;row<3;row++) {
+      const y = .905+row*.504;
+      k.block(glass,x,y,1.277,.159,.19,.021);
+      k.block(white,x,y,1.294,.014,.194,.015);
+      k.block(white,x,y-.106,1.292,.19,.026,.057);
+      k.block(glass,x,y,.474,.161,.193,.018);
+    }
+  }
+  k.block(0x75848b,.615,.39,1.278,2.42,.34,.03);
+  for(let i=0;i<48;i++) k.block(silver,-.57+i*.051,.39,1.303,.017,.34,.018);
+  for(let i=0;i<9;i++) {
+    const z = -1.54+i*.282;
+    for(let j=0;j<4;j++) {
+      k.block(glass,-2.14,.82+j*.48,z,.022,.19,.144);
+      k.block(glass,-1.10,.82+j*.48,z,.022,.19,.144);
+    }
+    if(i%2===0) k.block(white,-1.48,2.71,z,.203,.127,.195);
+  }
+  for (let i=0;i<4;i++) {
+    k.block(0x96a458,-.49+i*.74,.053,1.69,.46,.033,.38);
+    palm(k,-.49+i*.74,1.69,1.62+.2*Math.sin(i*1.6));
+  }
+  for (let i=0;i<6;i++) k.block(0xab6656,2.156,.264,-1.43+i*.31,.125,.48,.097);
+  k.block(0xb4685a,2.156,.55,-.65,.15,.117,1.73);
+  return k.build();
+}
+
+function virtualCampus(logo?: Texture) {
+  const k = new Kit();
+  const graphite = 0x273342, aluminium = 0xabc0cf, ceramic = 0xf8f2e7;
+  // A small home desk, with the virtual classroom open on the laptop.
+  k.part(drum,0x453533,0,-.094,0,2.66,.22,1.90);
+  k.part(drum,0xae7350,0,.02,0,2.675,.07,1.918);
+  k.block(graphite,0,.094,.084,2.87,.074,1.87);
+  k.block(aluminium,0,.15,.084,2.91,.083,1.9);
+  k.block(graphite,0,.188,-.161,2.53,.014,.951);
+  for (let j=0;j<5;j++) {
+    for (let i=0;i<14;i++) {
+      if (j===4 && i>3 && i<10) continue;
+      k.block(0x101927,-1.163+i*.179,.207,-.532+j*.184,.154,.027,.15);
+    }
+  }
+  k.block(0x111823,0,.207,.204,1.043,.027,.15);
+  k.block(0x7d94a8,0,.193,.667,.932,.012,.516);
+  k.block(0xb5c9d6,0,.203,.667,.911,.01,.5);
+  const slope = -.17;
+  k.block(aluminium,0,1.102,-1.005,2.93,1.91,.082).rotation.x = slope;
+  k.block(0x132136,0,1.106,-.961,2.91,1.886,.036).rotation.x = slope;
+  k.block(white,0,1.109,-.938,2.73,1.65,.012).rotation.x = slope;
+  k.block(0x5d84ab,0,1.982,-1.092,.034,.034,.013);
+  for (let i=0;i<2;i++) {
+    const y = .108+i*.135;
+    k.block(0xffefd7,1.94,y,.16,.598,.102,.859);
+    for(const dy of [-.059,.059]) k.block(i?0x2a7195:0x263552,1.94,y+dy,.16,.633,.022,.89);
+  }
+  k.beam(0xf4b949,.026,[1.78,.347,-.15],[2.07,.347,.46]);
+  k.part(drum,ceramic,-1.91,.297,-.557,.24,.477,.24);
+  k.part(drum,0x51372b,-1.91,.539,-.557,.217,.015,.217);
+  for(let i=0;i<22;i++) {
+    const a=i*2.39, d=.215*k.random(), h=.32+.32*k.random();
+    k.part(rock,[0x2b7059,0x629952,0x95ac66][i%3],-1.91+d*Math.sin(a),.58+h*.44,-.557+d*Math.cos(a),.09,h*.66,.08)
+      .rotation.set(Math.cos(a)*d*4,0,-Math.sin(a)*d*4);
+  }
+  k.part(drum,ceramic,-1.853,.259,.53,.224,.398,.224);
+  k.part(drum,0x43281c,-1.853,.46,.53,.19,.008,.19);
+  for(let i=0;i<10;i++){
+    const p=(a:number):Point=>[-2.049-.15*Math.sin(a),.27+.124*Math.cos(a),.53];
+    k.beam(ceramic,.034,p(i*Math.PI/10),p((i+1)*Math.PI/10));
+  }
+  const group=k.build();
+  if (logo && logo.image instanceof HTMLImageElement) {
+    logo.colorSpace = SRGBColorSpace;
+    // Fit the supplied wordmark to the screen without stretching the logo.
+    const portion = (2.73 / 1.65) / (logo.image.width / logo.image.height);
+    logo.repeat.x = portion;
+    logo.offset.x = (1 - portion) / 2;
+    const screen = new Mesh(new PlaneGeometry(2.73,1.65),new MeshBasicMaterial({map:logo}));
+    screen.position.set(0,1.112,-.925);
+    screen.rotation.x=slope;
+    group.add(screen);
+  }
+  return group;
+}
+
 // A single offscreen WebGL context draws the previews and the active model.
 // Static thumbnails never need a second render loop.
-export function createModels() {
+export async function createModels() {
+  const logo = await new TextureLoader().loadAsync(import.meta.env.BASE_URL + 'orbit/uoc.webp').catch(() => undefined);
   const renderer = new WebGLRenderer({ alpha: true, antialias: true });
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
@@ -249,7 +364,7 @@ export function createModels() {
   rim.position.set(3, 5, -5);
   scene.add(new HemisphereLight(0xd6e8ff,0xa9b8de,1.85), sun, rim);
   const camera = new OrthographicCamera(-1,1,1,-1,.1,60);
-  const buildings = [telescope(),palace()];
+  const buildings = [telescope(), palace(), faculty(), virtualCampus(logo)];
   const centers = buildings.map(model => new Box3().setFromObject(model).getCenter(new Vector3()));
   let current = -1;
   function draw(index: number, canvas: HTMLCanvasElement, angle: number, thumbnail = false) {
@@ -267,14 +382,14 @@ export function createModels() {
       renderer.setSize(w,h,false);
     }
     const aspect = w/h;
-    const half = Math.max(index ? 2.94 : 2.78, (index ? 3.22 : 2.95)/aspect);
+    const half = Math.max([2.78, 2.94, 2.73, 2.19][index], [2.95, 3.22, 3.37, 2.95][index]/aspect);
     camera.top = half;
     camera.bottom = -half;
     camera.left = -half*aspect;
     camera.right = half*aspect;
-    const azimuth = (index ? -.49 : .52) - angle;
+    const azimuth = [.52, -.49, -.58, .38][index] - angle;
     const focus = centers[index];
-    camera.position.set(9*Math.sin(azimuth),index ? 3.3 : 4.12,9*Math.cos(azimuth)).add(focus);
+    camera.position.set(9*Math.sin(azimuth),[4.12,3.3,4.4,4.15][index],9*Math.cos(azimuth)).add(focus);
     camera.lookAt(focus);
     camera.updateProjectionMatrix();
     renderer.render(scene, camera);

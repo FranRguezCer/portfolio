@@ -10,6 +10,10 @@ export function followScroll(position: number, target: number, elapsed: number, 
   const gap = target - position;
   if (Math.abs(gap) < .0005) return target;
   const follow = Math.abs(gap) * (1 - Math.exp(-elapsed / (direct ? 125 : 85)));
-  const step = Math.min(follow, elapsed / (direct ? 560 : 180));
+  // The city-to-city flights cover a much larger change in scale. Limit
+  // their peak velocity without adding a hold or changing scroll distance.
+  const flight = position >= 6 && target >= 6;
+  const leg = flight ? (Math.min(position,target) >= 8 ? 850 : 580) : direct ? 540 : 180;
+  const step = Math.min(follow, elapsed / leg * Math.max(1, Math.abs(gap)));
   return position + Math.sign(gap) * step;
 }
