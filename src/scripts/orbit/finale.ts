@@ -1,6 +1,6 @@
 import { finalStage, lunarOrbit, smooth, type Frame } from './view';
 
-function initResume(button: HTMLButtonElement, wake: () => void) {
+function initResume(wake: () => void) {
   const dialog = document.querySelector<HTMLDialogElement>('#resume')!;
   const sheet = dialog.querySelector<HTMLElement>('.document')!;
   const file = dialog.querySelector<HTMLAnchorElement>('[download]')!;
@@ -36,7 +36,7 @@ function initResume(button: HTMLButtonElement, wake: () => void) {
     page = undefined;
     wake();
   });
-  button.addEventListener('click', async () => {
+  async function openResume() {
     const ticket = ++request;
     const url = file.href;
     status.hidden = false;
@@ -61,6 +61,9 @@ function initResume(button: HTMLButtonElement, wake: () => void) {
     } finally {
       if (ticket === request) status.hidden = true;
     }
+  }
+  document.querySelectorAll('button[aria-controls="resume"]').forEach(button => {
+    button.addEventListener('click', openResume);
   });
 }
 
@@ -77,7 +80,7 @@ export function initFinale(wake: () => void) {
     halfHeight = tip.offsetHeight / 2;
     wake();
   }).observe(tip);
-  initResume(moon,wake);
+  initResume(wake);
 
   function orbit(frame: Frame, time: number, reduced: boolean) {
     if (ending.hidden) return;

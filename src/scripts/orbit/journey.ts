@@ -126,7 +126,7 @@ function updateStory(frame: Frame, reduced: boolean) {
   if (stage !== active) {
     active = stage;
     chapters.forEach((element, i) => {
-      element.setAttribute('aria-hidden', String(i !== stage));
+      element.inert = i !== stage;
     });
     buttons.forEach((button, i) => {
       if (i === stage) button.setAttribute('aria-current', 'step');

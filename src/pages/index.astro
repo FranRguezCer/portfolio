@@ -61,10 +61,18 @@ const stops = [
 
         <div class="story" aria-live="polite">
           {stops.slice(0, 4).map((_, i) => (
-            <section class:list={['chapter', 'chapter-' + i]} aria-hidden={i !== 0 ? 'true' : 'false'}>
+            <section class:list={['chapter', 'chapter-' + i]} inert={i !== 0}>
               {i === 0 && <>
                 <h1><span data-es="Hola" data-en="Hello">Hola</span><em>.</em></h1>
-                <p class="intro" data-es="Quiero contarte mi historia." data-en="I want to tell you my story.">Quiero contarte mi historia.</p>
+                <p class="intro">
+                  <span data-es="Si buscas mi CV, pulsa" data-en="You can view my CV">Si buscas mi CV, pulsa</span>{' '}
+                  <button class="intro-cv" type="button" aria-haspopup="dialog" aria-controls="resume"
+                    aria-label="Aquí puedes ver mi CV" data-aria-es="Aquí puedes ver mi CV" data-aria-en="View my CV here">
+                    <span data-es="aquí" data-en="here">aquí</span>
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><use href="#external"/></svg>
+                  </button>
+                  <span class="intro-story" data-es="Si quieres conocerme, sigue bajando y te lo resumo." data-en="For the short version of my story, keep scrolling.">Si quieres conocerme, sigue bajando y te lo resumo.</span>
+                </p>
               </>}
               {i === 1 && <h2 data-es="Prometo ser breve, sólo un poco más." data-en="I promise to keep it brief. Just a little further.">Prometo ser breve, sólo un poco más.</h2>}
               {i === 2 && <>
@@ -114,7 +122,17 @@ const stops = [
           <nav aria-label="Etapas del viaje" data-aria-es="Etapas del viaje" data-aria-en="Journey stops">
             <output id="step" aria-hidden="true">01</output>
             <div class="steps">
-              {stops.map((stop,i) => <button type="button" aria-label={stop.es} data-aria-es={stop.es} data-aria-en={stop.en} aria-current={i === 0 ? 'step' : undefined}><span></span></button>)}
+              {stops.map((stop,i) => (
+                <button type="button" aria-label={stop.es} data-aria-es={stop.es} data-aria-en={stop.en} aria-current={i === 0 ? 'step' : undefined}>
+                  <span></span>
+                  {i === stops.length - 1 && (
+                    <small class="cv-hint" aria-hidden="true">
+                      <span data-es="Mi CV está aquí" data-en="Find my CV here">Mi CV está aquí</span>
+                      <svg viewBox="0 0 20 16"><path d="M1 2c10 0 15 3 15 12m-4-4 4 4 3-5"/></svg>
+                    </small>
+                  )}
+                </button>
+              ))}
             </div>
             <span aria-hidden="true">{String(stops.length).padStart(2, '0')}</span>
           </nav>
