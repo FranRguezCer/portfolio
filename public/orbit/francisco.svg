@@ -1,9 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 46" fill="none">
-  <path d="M5.5 18v-1.5C5.5 7.6 11.6 2 20 2s14.5 5.6 14.5 14.5V18" stroke="#f9fbff" stroke-width="2.4" stroke-linecap="round"/>
-  <g stroke="#a3d9ff" stroke-width="2.5" stroke-linejoin="round">
-    <path d="M3 19.5h11.8c1.7 0 2.7 1.1 2.5 2.8l-.4 2.3c-.4 2.6-2.2 4.1-5.3 4.1H9.4c-3 0-5-1.5-5.5-4.1L3 19.5Z"/>
-    <path d="M37 19.5H25.2c-1.7 0-2.7 1.1-2.5 2.8l.4 2.3c.4 2.6 2.2 4.1 5.3 4.1h2.2c3 0 5-1.5 5.5-4.1l.9-5.1Z"/>
-    <path d="M17 22.5q3-2.4 6 0"/>
+  <path d="M6.3 20v-3.4C6.3 7.8 12.2 2 20 2s13.7 5.8 13.7 14.6V20" stroke="#f9fbff" stroke-width="2.3" stroke-linecap="round"/>
+  <path d="M9.5 17.5q3.1-2.2 7.3.2m6.4 0q4.2-2.4 7.3-.2" stroke="#f9fbff" stroke-width="1.7" stroke-linecap="round"/>
+  <g fill="#c4c8ce" fill-opacity=".09" stroke="#afb4bb" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M7.9 23.8v-3.1h9.6v3.1l-.5 2.3H8.4Z M22.5 23.8v-3.1h9.6v3.1l-.5 2.3H23Z" stroke="none"/>
+    <path d="M5.5 20.7h12v3.1m5 0v-3.1h12M7.9 20.7v3.1m24.2-3.1v3.1m-14.6-1.4q2.5-1.6 5 0" fill="none"/>
   </g>
-  <path fill="#f9fbff" fill-rule="evenodd" d="M5.5 28.7c1.2 1.9 3.2 3.8 5.4 4.9 3.4.3 4.6-2.8 9.1-2.8s5.7 3.1 9.1 2.8c2.2-1.1 4.2-3 5.4-4.9C34.1 38 28.1 44 20 44S5.9 38 5.5 28.7Zm9.7 7.4c2.6 2.4 7 2.4 9.6 0-3.1-1.1-6.5-1.1-9.6 0Z"/>
+  <path fill="#f9fbff" d="M12 32.4c1-2.9 4.8-4.8 8-3.5 3.2-1.3 7 .6 8 3.5-2.8-.2-5.5-1.4-8-1.1-2.5-.3-5.2.9-8 1.1Z"/>
+  <path d="M15.5 34.6q4.5 3.2 9 0" stroke="#f9fbff" stroke-width="1.5" stroke-linecap="round"/>
+  <path fill="#f9fbff" d="M5.8 25.3C7.2 33.4 13.6 40 20 40s12.8-6.6 14.2-14.7c.5 7.2-2.6 12.5-8 16.8-3.5 2.8-8.9 2.8-12.4 0-5.4-4.3-8.5-9.6-8-16.8Z"/>
 </svg>

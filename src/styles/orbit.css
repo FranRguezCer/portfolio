@@ -31,7 +31,7 @@ button {
   -webkit-tap-highlight-color: transparent;
 }
 button:focus-visible, a:focus-visible { outline: 2px solid var(--sky); outline-offset: 4px; }
-#journey { height: 730vh; height: 730svh; }
+#journey { height: 400vh; height: 400svh; }
 .viewport {
   position: fixed;
   inset: 0;
@@ -277,6 +277,5 @@ dialog a { color: var(--sky); text-underline-offset: 3px; }
   #weather { margin-top: 6px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  #journey { height: 400vh; height: 400svh; }
   *, *::before, *::after { transition: none !important; }
 }

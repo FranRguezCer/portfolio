@@ -1,5 +1,5 @@
 import { initLocal } from './local';
-import { JourneyMotion, scrollTarget } from './motion';
+import { followScroll, scrollTarget } from './motion';
 import { framing, smooth, sunlight, type Frame } from './view';
 
 const viewport = document.querySelector<HTMLElement>('.viewport')!;
@@ -87,10 +87,10 @@ function render(time: number) {
   animation = 0;
   const reduced = reduceMotion.matches;
   const target = scrollTarget(window.scrollY / distance);
-  if (target !== destination) destination = undefined;
-  const elapsed = Math.min(60, time - lastFrame);
+  if (destination !== undefined && Math.abs(target - destination) * distance > 3) destination = undefined;
+  const elapsed = Math.min(32, time - lastFrame);
   lastFrame = time;
-  const progress = motion.advance(target, time, elapsed, destination !== undefined, reduced);
+  progress = reduced ? Math.round(target) : followScroll(progress, target, elapsed, destination !== undefined);
   if (progress === target) destination = undefined;
   const frame = framing(progress, width, height);
   if (progress !== previousProgress) {
@@ -152,8 +152,7 @@ function resize() {
 
 function go(stage: number) {
   destination = stage;
-  // The camera handles easing. A second browser scroll animation would
-  // introduce extra lag and trigger intermediate reading stops.
+  // The camera handles easing, so avoid a second browser scroll animation.
   window.scrollTo({ top: distance * stage / 3, behavior: 'instant' });
   wake();
 }
@@ -189,7 +188,7 @@ canvas.addEventListener('webglcontextrestored', () => {
   wake();
 });
 resize();
-const motion = new JourneyMotion(scrollTarget(window.scrollY / distance));
+let progress = scrollTarget(window.scrollY / distance);
 if (canvas.getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'high-performance' })) {
   import('./earth')
     .then(module => module.createGlobe(canvas, wake))
