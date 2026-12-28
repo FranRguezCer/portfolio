@@ -17,7 +17,7 @@ const stops = [
     <meta name="theme-color" content="#03060d" />
     <title>Francisco Rodríguez · Data & AI Engineer</title>
     <meta name="description" content="Del espacio a la isla de La Palma. Un viaje por la historia de Francisco Rodríguez, Data & AI Engineer." />
-    <link rel="icon" href={base + 'img/favicon.svg'} />
+    <link rel="icon" href={base + 'orbit/francisco.svg'} />
     <link rel="preload" as="image" href={base + 'orbit/world.webp'} crossorigin="anonymous" />
   </head>
   <body data-lang="es">
@@ -33,13 +33,7 @@ const stops = [
 
         <header class="masthead">
           <button id="restart" class="signature" type="button" aria-label="Francisco Rodríguez · Inicio" data-aria-es="Francisco Rodríguez · Inicio" data-aria-en="Francisco Rodríguez · Home">
-            <svg viewBox="0 0 42 38" width="42" height="38" fill="none" aria-hidden="true">
-              <g transform="rotate(-33 21 19)">
-                <circle cx="21" cy="19" r="13" stroke="currentColor" stroke-width="1.6" />
-                <path d="M8.6 15.1C-5 18.4 1 24.7 21 24.7s26-6.3 12.4-9.6" stroke="currentColor" stroke-width="1.6" />
-                <circle cx="28" cy="7.9" r="3.1" fill="#9ad6ff" stroke="#07101b" stroke-width="1.2"/>
-              </g>
-            </svg>
+            <img src={base + 'orbit/francisco.svg'} width="40" height="46" alt="" />
             Francisco Rodríguez
           </button>
           <div class="seg" role="group" aria-label="Idioma" data-aria-es="Idioma" data-aria-en="Language">
@@ -57,15 +51,21 @@ const stops = [
             <section class:list={['chapter', 'chapter-' + i]} aria-hidden={i !== 0 ? 'true' : 'false'}>
               <p class="place"><span data-en={stop.en} data-es={stop.es}>{stop.es}</span></p>
               {i === 0 && <>
-                <h1><span data-es="Bienvenido" data-en="Welcome">Bienvenido</span><em>.</em></h1>
-                <p class="intro" data-es="Los currículums son todos iguales, pero aquí puedes conocer mejor mi historia." data-en="Résumés all look the same, but here you can get to know my story.">Los currículums son todos iguales, pero aquí puedes conocer mejor mi historia.</p>
+                <h1><span data-es="Bienvenido" data-en="Welcome">Bienvenido</span><em data-es="," data-en=".">,</em></h1>
+                <p class="intro" data-es="los currículums son todos iguales, pero aquí quiero contarte mi historia." data-en="Résumés tend to look alike. Here, I want to tell you my story.">los currículums son todos iguales, pero aquí quiero contarte mi historia.</p>
               </>}
-              {i === 1 && <h2 data-es="Así que he logrado convencerte, ¿eh?" data-en="So I’ve won you over, huh?">Así que he logrado convencerte, ¿eh?</h2>}
+              {i === 1 && <h2 data-es="¿Entonces nos vamos de viaje?" data-en="Shall we go on a journey?">¿Entonces nos vamos de viaje?</h2>}
               {i === 2 && <>
                 <h2><span data-es="Ya casi hemos llegado" data-en="We’re almost there">Ya casi hemos llegado</span><em>.</em></h2>
-                <p id="broadcast"></p>
+                <p id="broadcast">
+                  <span id="mainland-time"></span>
+                  <strong data-es="una hora menos en Canarias." data-en="one hour earlier in the Canaries.">una hora menos en Canarias.</strong>
+                </p>
               </>}
-              {i === 3 && <h2><span data-es="¡Aquí estamos," data-en="Here we are,">¡Aquí estamos,</span><br/><span data-es="hemos llegado!" data-en="we’ve arrived!">hemos llegado!</span></h2>}
+              {i === 3 && <>
+                <h2><span data-es="Hemos llegado," data-en="We’ve arrived.">Hemos llegado,</span><br/><span data-es="aquí nací y crecí" data-en="I was born and raised here">aquí nací y crecí</span><em>.</em></h2>
+                <p class="subtitle" data-es="Actualmente viviendo en esta preciosa isla." data-en="Today, I call this beautiful island home.">Actualmente viviendo en esta preciosa isla.</p>
+              </>}
             </section>
           ))}
         </div>

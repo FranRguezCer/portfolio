@@ -4,6 +4,7 @@ varying vec3 vNormal;
 varying vec3 vEye;
 
 uniform vec3 sun;
+uniform float daylight;
 uniform float zoom;
 uniform float drift;
 uniform sampler2D world, worldNight, clouds;
@@ -61,16 +62,19 @@ void main() {
     // Only replace the sea in the vicinity of La Palma, not the other islands.
     float local = 1.0 - smoothstep(.34, .68, length(geo - vec2(-17.846, 28.65)));
     day = mix(day, detail, closeup * local);
+    water = mix(water, sea, closeup * local);
     float lights = texture2D(palmaNight, island).r;
     float city = noise(floor(island * 560.0));
     float specks = smoothstep(.75, 1., city) * 2.5;
     light = mix(light, lights * (.45 + specks) * (1.0 - sea * .93), closeup * border(island));
   }
 
-  // Tilt a soft orbital key towards the upper limb. At regional scale the
-  // terminator depends exclusively on the current subsolar point.
+  // Keep the globe's geographic terminator, then transition to local solar
+  // times as the archipelago fills the view.
   float solar = dot(normalize(vSurface), sun);
-  float noon = smoothstep(-.105, .13, solar);
+  float regional = smoothstep(1.35, 2., zoom);
+  float noon = mix(smoothstep(-.105, .085, solar), daylight, regional);
+  float twilight = 4. * noon * (1. - noon);
   float key = dot(n, normalize(vec3(-.72, .68, .47)));
   float lambert = mix(.87 + .16 * max(solar, 0.), .52 + .74 * key, orbit);
   vec3 lit = day * clamp(lambert, .08, 1.12);
@@ -96,8 +100,8 @@ void main() {
   float lamps = max(0., light) * (1. - .56 * deck);
   night += vec3(1.26, .66, .235) * pow(lamps, .78) + vec3(.22, .39, .54) * lamps * lamps;
   vec3 color = mix(night, lit, noon);
-  float dusk = 1. - smoothstep(.0, .175, abs(solar));
-  color += vec3(.105, .044, .017) * dusk * (.25 + deck);
+  vec3 warmth = mix(vec3(.26, .105, .028), vec3(.33, .093, .057), smoothstep(.0, .6, sun.z));
+  color += warmth * twilight * (.24 + .5 * deck + .42 * (1. - water));
 
   // Thin atmosphere on the visible disk and a brighter blue scattering rim.
   float scatter = .18 + .82 * smoothstep(-.55, .72, key);

@@ -1,5 +1,6 @@
 import { initLocal } from './local';
-import { framing, smooth, type Frame } from './view';
+import { JourneyMotion, scrollTarget } from './motion';
+import { framing, smooth, sunlight, type Frame } from './view';
 
 const viewport = document.querySelector<HTMLElement>('.viewport')!;
 const canvas = document.querySelector<HTMLCanvasElement>('#earth')!;
@@ -13,7 +14,8 @@ const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('.steps 
 const advance = document.querySelector<HTMLButtonElement>('#advance')!;
 const dialog = document.querySelector('dialog')!;
 const local = document.querySelector<HTMLElement>('#local')!;
-const showLocal = initLocal();
+const { showLocal, getSunTimes } = initLocal();
+const preview = new URLSearchParams(location.search).get('luz');
 
 function starfield(width: number, height: number) {
   const scale = Math.min(window.devicePixelRatio, 2);
@@ -57,7 +59,9 @@ function showFallback(frame: Frame, stage: number) {
   const sx = sy * Math.cos(lat * Math.PI / 180);
   const globe = stage === 0;
   fallback.className = globe ? 'visible globe' : 'visible';
-  fallback.style.backgroundImage = 'url("' + import.meta.env.BASE_URL + 'orbit/' + map.name + '.webp")';
+  const base = import.meta.env.BASE_URL + 'orbit/' + map.name;
+  fallback.style.backgroundImage = 'url("' + base + '.webp")';
+  fallback.style.setProperty('--lights', 'url("' + base + '-night.webp")');
   fallback.style.backgroundSize = globe ? '' : map.dx * sx + 'px ' + map.dy * sy + 'px';
   fallback.style.backgroundPosition = globe ? '' : (width * x - (lon - map.west) * sx) + 'px ' + (height * y - (map.north - lat) * sy) + 'px';
   fallback.style.width = fallback.style.height = globe ? 2 * radius + 'px' : '100%';
@@ -66,7 +70,7 @@ function showFallback(frame: Frame, stage: number) {
 
 let active = -1;
 let width = 0, height = 0, distance = 1;
-let progress = 0;
+let destination: number | undefined;
 let lastFrame = 0;
 let animation = 0;
 let idle = 0;
@@ -82,22 +86,28 @@ function wake() {
 function render(time: number) {
   animation = 0;
   const reduced = reduceMotion.matches;
-  const target = Math.max(0, Math.min(3, window.scrollY / distance * 3));
+  const target = scrollTarget(window.scrollY / distance);
+  if (target !== destination) destination = undefined;
   const elapsed = Math.min(60, time - lastFrame);
   lastFrame = time;
-  progress = reduced ? Math.round(target) : progress + (target - progress) * (1 - Math.exp(-elapsed / 105));
-  if (Math.abs(target - progress) < .00025) progress = target;
+  const progress = motion.advance(target, time, elapsed, destination !== undefined, reduced);
+  if (progress === target) destination = undefined;
   const frame = framing(progress, width, height);
   if (progress !== previousProgress) {
     updateStory(frame, reduced);
     previousProgress = progress;
   }
-  const fading = !contextLost && draw?.(frame, time, reduced);
+  const sun = sunlight(Date.now(), getSunTimes(), preview);
+  if (!draw || contextLost) {
+    fallback.style.setProperty('--night', String(1 - sun.daylight));
+  }
+  const fading = !contextLost && draw?.(frame, time, reduced, sun);
   if ((!reduced && progress !== target) || fading) wake();
-  else if (!document.hidden && draw && !contextLost) idle = window.setTimeout(wake, reduced ? 30_000 : 60);
+  else if (!document.hidden) idle = window.setTimeout(wake, reduced || !draw || contextLost ? 5_000 : 60);
 }
 
 function updateStory(frame: Frame, reduced: boolean) {
+  const { progress } = frame;
   const stage = Math.round(progress);
   if (stage !== active) {
     active = stage;
@@ -112,9 +122,10 @@ function updateStory(frame: Frame, reduced: boolean) {
   }
   chapters.forEach((element, i) => {
     const delta = i - progress;
-    const alpha = 1 - smooth(.25, .5, Math.abs(delta));
+    const alpha = 1 - smooth(.26, .5, Math.abs(delta));
     element.style.setProperty('--reveal', String(alpha));
-    element.style.setProperty('--rise', reduced ? '0px' : delta * 66 + 'px');
+    const rise = Math.sign(delta) * smooth(.05, .55, Math.abs(delta)) * 24;
+    element.style.setProperty('--rise', reduced ? '0px' : rise + 'px');
     if (i === stage) local.style.opacity = String(alpha);
   });
   const visibility = 1 - smooth(.15, .75, progress);
@@ -140,7 +151,11 @@ function resize() {
 }
 
 function go(stage: number) {
-  window.scrollTo({ top: distance * stage / 3, behavior: reduceMotion.matches ? 'instant' : 'smooth' });
+  destination = stage;
+  // The camera handles easing. A second browser scroll animation would
+  // introduce extra lag and trigger intermediate reading stops.
+  window.scrollTo({ top: distance * stage / 3, behavior: 'instant' });
+  wake();
 }
 
 function syncButtons() {
@@ -159,9 +174,14 @@ dialog.addEventListener('click', e => {
   if (e.target === dialog && !dialog.matches(':hover')) dialog.close();
 });
 window.addEventListener('scroll', wake, { passive: true });
+window.addEventListener('keydown', event => {
+  if (!dialog.open && (event.key === 'Home' || event.key === 'End')) {
+    destination = event.key === 'Home' ? 0 : 3;
+  }
+});
 window.addEventListener('resize', resize);
 document.addEventListener('visibilitychange', wake);
-reduceMotion.addEventListener('change', wake);
+reduceMotion.addEventListener('change', resize);
 canvas.addEventListener('webglcontextlost', () => { contextLost = true; previousProgress = -1; wake(); });
 canvas.addEventListener('webglcontextrestored', () => {
   contextLost = false;
@@ -169,7 +189,7 @@ canvas.addEventListener('webglcontextrestored', () => {
   wake();
 });
 resize();
-progress = Math.min(3, window.scrollY / distance * 3);
+const motion = new JourneyMotion(scrollTarget(window.scrollY / distance));
 if (canvas.getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'high-performance' })) {
   import('./earth')
     .then(module => module.createGlobe(canvas, wake))

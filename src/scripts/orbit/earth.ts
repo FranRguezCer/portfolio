@@ -3,7 +3,7 @@ import {
   RepeatWrapping, Scene, ShaderMaterial, SphereGeometry, Texture, TextureLoader, Vector3, WebGLRenderer,
 } from 'three';
 import fragmentShader from './earth.frag?raw';
-import { smooth, sunPosition, type Frame } from './view';
+import { smooth, type Frame, type sunlight } from './view';
 
 const vertexShader = `
   varying vec2 vMap;
@@ -60,7 +60,7 @@ export async function createGlobe(canvas: HTMLCanvasElement, wake: () => void) {
     spain: { value: empty }, spainNight: { value: empty },
     islands: { value: empty }, islandsNight: { value: empty },
     palma: { value: empty }, palmaNight: { value: empty },
-    sun: { value: new Vector3() }, zoom: { value: 0 }, drift: { value: 0 },
+    sun: { value: new Vector3() }, daylight: { value: 0 }, zoom: { value: 0 }, drift: { value: 0 },
     ready: { value: new Vector3() },
   };
   const shader = new ShaderMaterial({ vertexShader, fragmentShader, uniforms });
@@ -84,8 +84,8 @@ export async function createGlobe(canvas: HTMLCanvasElement, wake: () => void) {
   }
 
   let width = 0, height = 0;
-  let previousMinute = -1;
-  return (frame: Frame, time: number, reduced: boolean) => {
+  let lastTime = 0;
+  return (frame: Frame, time: number, reduced: boolean, sun: ReturnType<typeof sunlight>) => {
     const { distance, span, x, y, lat, lon, progress } = frame;
     if (width !== frame.width || height !== frame.height) {
       width = frame.width;
@@ -93,12 +93,11 @@ export async function createGlobe(canvas: HTMLCanvasElement, wake: () => void) {
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2, Math.sqrt(3_200_000 / (width * height))));
       renderer.setSize(width, height, false);
     }
-    const minute = Math.floor(Date.now() / 60_000);
-    if (previousMinute !== minute) {
-      previousMinute = minute;
-      const sun = sunPosition(new Date());
-      uniforms.sun.value.set(sun.x, sun.y, sun.z);
-    }
+    uniforms.sun.value.set(sun.x, sun.y, sun.z);
+    // Ease in the forecast if it arrives after the first frame.
+    const fade = lastTime ? 1 - Math.exp(-(time - lastTime) / 900) : 1;
+    uniforms.daylight.value += (sun.daylight - uniforms.daylight.value) * fade;
+    lastTime = time;
     for (let i = 0; i < maps.length; i++) {
       if (progress >= Math.max(.02, i - .35)) requestMap(i);
       uniforms.ready.value.setComponent(i, smooth(0, 360, time - loaded[i]));

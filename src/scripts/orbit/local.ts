@@ -1,3 +1,5 @@
+import { station, type SunTimes } from './view';
+
 const canary = 'Atlantic/Canary';
 const madrid = 'Europe/Madrid';
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -18,10 +20,10 @@ function updateClocks() {
   const hour = Number(now.toLocaleTimeString('es-ES', { timeZone: madrid, hour: '2-digit', hourCycle: 'h23' }));
   const timeOfDay = hour < 6 ? 'de la madrugada' : hour < 13 ? 'de la mañana' : hour < 21 ? 'de la tarde' : 'de la noche';
   const mainland = (hour % 12 || 12) + ':' + pad(now.getUTCMinutes());
-  const broadcast = document.querySelector('#broadcast')!;
+  const broadcast = document.querySelector('#mainland-time')!;
   const message = spanish()
-    ? (hour % 12 === 1 ? 'Es la ' : 'Son las ') + mainland + ' ' + timeOfDay + ', una hora menos en Canarias.'
-    : 'It’s ' + mainland + (hour < 12 ? ' am' : ' pm') + ' in mainland Spain, one hour earlier in the Canaries.';
+    ? (hour % 12 === 1 ? 'Es la ' : 'Son las ') + mainland + ' ' + timeOfDay + ', '
+    : mainland + (hour < 12 ? ' am' : ' pm') + ' in mainland Spain, ';
   if (broadcast.textContent !== message) broadcast.textContent = message;
 }
 
@@ -47,12 +49,12 @@ function description(code: number) {
 
 type Forecast = {
   current: { temperature_2m: number; relative_humidity_2m: number; weather_code: number; is_day: number };
-  daily: { weather_code: number[] };
+  daily: { weather_code: number[]; sunrise: number[]; sunset: number[] };
 };
 
-const endpoint = 'https://api.open-meteo.com/v1/forecast?latitude=28.6835&longitude=-17.7642'
+const endpoint = 'https://api.open-meteo.com/v1/forecast?latitude=' + station.lat + '&longitude=' + station.lon
   + '&current=temperature_2m,relative_humidity_2m,weather_code,is_day'
-  + '&daily=weather_code&timezone=Atlantic%2FCanary&forecast_days=1';
+  + '&daily=weather_code,sunrise,sunset&timeformat=unixtime&timezone=Atlantic%2FCanary&forecast_days=1';
 
 export function initLocal() {
   const panel = document.querySelector<HTMLElement>('#local')!;
@@ -60,6 +62,7 @@ export function initLocal() {
   const conditions = document.querySelector<HTMLElement>('#conditions')!;
   const forecast = document.querySelector('#forecast')!;
   let result: Forecast | undefined;
+  let sunTimes: SunTimes | undefined;
   let nextFetch = 0;
   let pending = false;
   function showWeather() {
@@ -81,19 +84,27 @@ export function initLocal() {
   }
 
   async function refresh() {
-    if (pending || Date.now() < nextFetch || document.hidden || panel.hidden) return;
+    if (pending || Date.now() < nextFetch || document.hidden) return;
     pending = true;
     showWeather();
     try {
       const response = await fetch(endpoint, { signal: AbortSignal.timeout(9000) });
       if (!response.ok) throw new Error('Weather service unavailable');
       const data: Forecast = await response.json();
+      const sunrise = data.daily.sunrise?.[0] * 1000;
+      const sunset = data.daily.sunset?.[0] * 1000;
+      if (Number.isFinite(sunrise) && Number.isFinite(sunset) && sunset > sunrise) {
+        sunTimes = { sunrise, sunset };
+      }
       const { temperature_2m, relative_humidity_2m, weather_code, is_day } = data.current;
       if (![temperature_2m, relative_humidity_2m, weather_code, is_day, data.daily.weather_code[0]].every(Number.isFinite)) {
         throw new Error('Incomplete forecast');
       }
       result = data;
-      nextFetch = Date.now() + 15 * 60_000;
+      const now = new Date();
+      const localHour = Number(now.toLocaleTimeString('es-ES', { timeZone: canary, hour: '2-digit', hourCycle: 'h23' }));
+      const untilMidnight = (24 - localHour) * 60 - now.getUTCMinutes();
+      nextFetch = now.setUTCMinutes(now.getUTCMinutes() + Math.min(15, untilMidnight), 0, 0);
     } catch {
       result = undefined;
       nextFetch = Date.now() + 60_000;
@@ -104,18 +115,20 @@ export function initLocal() {
   }
 
   function tick() {
-    if (document.hidden || panel.hidden) return;
-    updateClocks();
+    if (document.hidden) return;
+    if (!panel.hidden) updateClocks();
     void refresh();
   }
   document.addEventListener('visibilitychange', tick);
   document.addEventListener('pp:lang', () => { updateClocks(); showWeather(); });
   window.addEventListener('online', () => { if (!result) { nextFetch = 0; void refresh(); } });
   window.setInterval(tick, 10_000);
-  return (stage: number) => {
+  void refresh();
+  function showLocal(stage: number) {
     panel.hidden = stage < 2;
     panel.classList.toggle('arrived', stage === 3);
     weather.hidden = stage !== 3;
     if (!panel.hidden) tick();
-  };
+  }
+  return { showLocal, getSunTimes: () => sunTimes };
 }
