@@ -1,0 +1,111 @@
+varying vec2 vMap;
+varying vec3 vSurface;
+varying vec3 vNormal;
+varying vec3 vEye;
+
+uniform vec3 sun;
+uniform float zoom;
+uniform float drift;
+uniform sampler2D world, worldNight, clouds;
+uniform sampler2D spain, spainNight;
+uniform sampler2D islands, islandsNight;
+uniform sampler2D palma, palmaNight;
+uniform vec3 ready;
+
+float border(vec2 uv) {
+  vec2 edge = min(uv, 1.0 - uv);
+  return smoothstep(0.0, .08, min(edge.x, edge.y));
+}
+
+float noise(vec2 p) {
+  vec3 q = fract(vec3(p.xyx) * vec3(.1031, .1030, .0973));
+  q += dot(q, q.yzx + 33.33);
+  return fract((q.x + q.y) * q.z);
+}
+
+void main() {
+  vec3 n = normalize(vNormal);
+  vec3 eye = normalize(vEye);
+  float facing = clamp(dot(n, eye), 0.0, 1.0);
+  float horizon = 1.0 - facing;
+  float orbit = 1.0 - smoothstep(.08, .9, zoom);
+  vec2 geo = (vMap - .5) * vec2(360., 180.);
+  vec3 albedo = texture2D(world, vMap).rgb;
+  float light = texture2D(worldNight, vMap).r;
+  vec2 iberia = (geo - vec2(-40., 10.)) / vec2(60., 55.);
+  vec2 canaries = (geo - vec2(-23., 23.)) / vec2(14., 11.);
+  vec2 island = (geo - vec2(-18.2, 28.35)) / vec2(.7, .6);
+  float region = smoothstep(.1, .7, zoom) * border(iberia) * ready.x;
+  float coast = smoothstep(1.05, 1.8, zoom) * border(canaries) * ready.y;
+  float closeup = smoothstep(2.12, 2.85, zoom) * ready.z;
+  if (region > 0.) {
+    albedo = mix(albedo, texture2D(spain, iberia).rgb, region);
+    light = mix(light, texture2D(spainNight, iberia).r, region);
+  }
+  if (coast > 0.) {
+    albedo = mix(albedo, texture2D(islands, canaries).rgb, coast);
+    light = mix(light, texture2D(islandsNight, canaries).r, coast);
+  }
+
+  // Cool ocean scattering. Keep deep water dark but preserve the shelf and ridges.
+  float water = smoothstep(.015, .116, albedo.b - albedo.r);
+  vec3 ocean = vec3(.022, .115, .218) + albedo * vec3(.39, .79, .84);
+  vec3 land = albedo * vec3(1.04, 1.08, 1.05);
+  vec3 day = mix(land, ocean, water);
+  if (closeup > 0.) {
+    vec3 detail = texture2D(palma, island).rgb;
+    float sea = smoothstep(.0, .085, detail.b - detail.r);
+    vec2 seaUV = geo * vec2(.076, .16) + vec2(1.79, -4.26);
+    float ripples = texture2D(clouds, seaUV).r * .62 + texture2D(clouds, seaUV * 5.).r * .19;
+    detail += sea * vec3(.035, .085, .115) * (ripples + .21);
+    // Only replace the sea in the vicinity of La Palma, not the other islands.
+    float local = 1.0 - smoothstep(.34, .68, length(geo - vec2(-17.846, 28.65)));
+    day = mix(day, detail, closeup * local);
+    float lights = texture2D(palmaNight, island).r;
+    float city = noise(floor(island * 560.0));
+    float specks = smoothstep(.75, 1., city) * 2.5;
+    light = mix(light, lights * (.45 + specks) * (1.0 - sea * .93), closeup * border(island));
+  }
+
+  // Tilt a soft orbital key towards the upper limb. At regional scale the
+  // terminator depends exclusively on the current subsolar point.
+  float solar = dot(normalize(vSurface), sun);
+  float noon = smoothstep(-.105, .13, solar);
+  float key = dot(n, normalize(vec3(-.72, .68, .47)));
+  float lambert = mix(.87 + .16 * max(solar, 0.), .52 + .74 * key, orbit);
+  vec3 lit = day * clamp(lambert, .08, 1.12);
+  float glint = pow(max(dot(reflect(normalize(vec3(.64, -.58, -.52)), n), eye), .0), 18.);
+  lit += vec3(.37, .44, .50) * glint * water * orbit;
+
+  // Layered wisps fade to a finer cloud deck as the camera gets closer.
+  vec2 cloudUV = vMap + vec2(drift, 0.);
+  float cover = texture2D(clouds, cloudUV).r;
+  float shadow = texture2D(clouds, cloudUV + vec2(-.0006, .0009)).r;
+  float high = smoothstep(.00, .87, cover);
+  // Keep the cloud texture's polar caps outside of each regional window.
+  vec2 band = vec2(.018, .026) * (geo - vec2(-16., 28.));
+  float wisps = texture2D(clouds, band + vec2(.252 + drift, .378)).r;
+  float lowCloud = texture2D(clouds, geo * vec2(.19, .38) + vec2(3.82 + drift, -10.38)).r;
+  float deck = mix(high, .58 * smoothstep(.30, 1., wisps), smoothstep(.48, 1.64, zoom));
+  deck = mix(deck, smoothstep(.26, .96, lowCloud) * .43 * smoothstep(.19, .39, length(island - .5)), closeup);
+  lit *= 1. - .32 * shadow * (1. - smoothstep(.15, 1.1, zoom));
+  lit = mix(lit, vec3(.99, .998, 1.) * clamp(lambert + .1, .28, 1.09), deck * .97);
+
+  vec3 night = vec3(.009, .021, .055) + day * vec3(.19, .29, .41);
+  night += deck * vec3(.08, .115, .168);
+  float lamps = max(0., light) * (1. - .56 * deck);
+  night += vec3(1.26, .66, .235) * pow(lamps, .78) + vec3(.22, .39, .54) * lamps * lamps;
+  vec3 color = mix(night, lit, noon);
+  float dusk = 1. - smoothstep(.0, .175, abs(solar));
+  color += vec3(.105, .044, .017) * dusk * (.25 + deck);
+
+  // Thin atmosphere on the visible disk and a brighter blue scattering rim.
+  float scatter = .18 + .82 * smoothstep(-.55, .72, key);
+  color += orbit * scatter * (
+    vec3(.05, .24, .54) * pow(horizon, 1.8)
+    + vec3(.21, .5, .76) * pow(horizon, 5.)
+    + vec3(.76, .86, 1.) * pow(horizon, 15.)
+  );
+  color += vec3(.012, .038, .074) * orbit * max(.0, key);
+  gl_FragColor = vec4(color, 1.);
+}

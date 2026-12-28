@@ -18,7 +18,7 @@ function read(): Lang {
   } catch {
     /* ignore */
   }
-  return 'en';
+  return document.documentElement.lang === 'es' ? 'es' : 'en';
 }
 
 function apply(lang: Lang): void {

@@ -1,0 +1,117 @@
+import {
+  DataTexture, LinearFilter, LinearMipmapLinearFilter, Mesh, PerspectiveCamera, RedFormat,
+  RepeatWrapping, Scene, ShaderMaterial, SphereGeometry, Texture, TextureLoader, Vector3, WebGLRenderer,
+} from 'three';
+import fragmentShader from './earth.frag?raw';
+import { smooth, sunPosition, type Frame } from './view';
+
+const vertexShader = `
+  varying vec2 vMap;
+  varying vec3 vSurface;
+  varying vec3 vNormal;
+  varying vec3 vEye;
+
+  void main() {
+    vMap = uv;
+    vSurface = position;
+    vNormal = normalMatrix * normal;
+    vec4 point = modelViewMatrix * vec4(position, 1.);
+    vEye = -point.xyz;
+    gl_Position = projectionMatrix * point;
+  }
+`;
+
+// Clouds and light intensity need a single channel. Keeping them in R8 saves
+// three quarters of their GPU memory, including the mipmaps used in the zoom.
+function intensity(source: Texture): Texture {
+  const image = source.image as HTMLImageElement;
+  const canvas = document.createElement('canvas');
+  const width = canvas.width = image.naturalWidth;
+  const height = canvas.height = image.naturalHeight;
+  const context = canvas.getContext('2d');
+  if (!context) return source;
+  context.drawImage(image, 0, 0);
+  const data = context.getImageData(0, 0, width, height).data;
+  const pixels = new Uint8Array(width * height);
+  for (let i = 0; i < pixels.length; i++) pixels[i] = data[4 * i];
+  canvas.width = canvas.height = 0;
+  const texture = new DataTexture(pixels, width, height, RedFormat);
+  texture.generateMipmaps = true;
+  texture.flipY = true;
+  texture.minFilter = LinearMipmapLinearFilter;
+  texture.magFilter = LinearFilter;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+export async function createGlobe(canvas: HTMLCanvasElement, wake: () => void) {
+  const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
+  const scene = new Scene();
+  const camera = new PerspectiveCamera(35, 1, .005, 8);
+  const loader = new TextureLoader();
+  const load = (name: string) => loader.loadAsync(import.meta.env.BASE_URL + 'orbit/' + name + '.webp');
+  const [world, night, clouds] = await Promise.all([
+    load('world'), load('world-night').then(intensity), load('clouds').then(intensity),
+  ]);
+  clouds.wrapS = clouds.wrapT = RepeatWrapping;
+  const empty = new Texture();
+  const uniforms = {
+    world: { value: world }, worldNight: { value: night }, clouds: { value: clouds },
+    spain: { value: empty }, spainNight: { value: empty },
+    islands: { value: empty }, islandsNight: { value: empty },
+    palma: { value: empty }, palmaNight: { value: empty },
+    sun: { value: new Vector3() }, zoom: { value: 0 }, drift: { value: 0 },
+    ready: { value: new Vector3() },
+  };
+  const shader = new ShaderMaterial({ vertexShader, fragmentShader, uniforms });
+  const globe = new Mesh(new SphereGeometry(1, 384, 192), shader);
+  scene.add(globe);
+
+  // Upload regional textures only as we approach them, with a soft transition.
+  const retryAfter = [0, 0, 0];
+  const loaded = [Infinity, Infinity, Infinity];
+  const maps = ['spain', 'islands', 'palma'] as const;
+  function requestMap(i: number) {
+    if (performance.now() < retryAfter[i]) return;
+    retryAfter[i] = Infinity;
+    const name = maps[i];
+    Promise.all([load(name), load(name + '-night').then(intensity)]).then(([color, lights]) => {
+      uniforms[name].value = color;
+      uniforms[(name + 'Night') as 'spainNight' | 'islandsNight' | 'palmaNight'].value = lights;
+      loaded[i] = performance.now();
+      wake();
+    }).catch(() => { retryAfter[i] = performance.now() + 30_000; });
+  }
+
+  let width = 0, height = 0;
+  let previousMinute = -1;
+  return (frame: Frame, time: number, reduced: boolean) => {
+    const { distance, span, x, y, lat, lon, progress } = frame;
+    if (width !== frame.width || height !== frame.height) {
+      width = frame.width;
+      height = frame.height;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2, Math.sqrt(3_200_000 / (width * height))));
+      renderer.setSize(width, height, false);
+    }
+    const minute = Math.floor(Date.now() / 60_000);
+    if (previousMinute !== minute) {
+      previousMinute = minute;
+      const sun = sunPosition(new Date());
+      uniforms.sun.value.set(sun.x, sun.y, sun.z);
+    }
+    for (let i = 0; i < maps.length; i++) {
+      if (progress >= Math.max(.02, i - .35)) requestMap(i);
+      uniforms.ready.value.setComponent(i, smooth(0, 360, time - loaded[i]));
+    }
+    const drift = reduced ? 0 : time * .00000058;
+    uniforms.drift.value = drift % 1;
+    uniforms.zoom.value = progress;
+    const turn = Math.sin(drift * 62) * 2.4 * (1 - smooth(0, .6, progress));
+    globe.rotation.set(lat * Math.PI / 180, -(90 + lon + turn) * Math.PI / 180, 0, 'XYZ');
+    camera.position.z = distance;
+    camera.fov = 2 * Math.atan(span / (2 * (distance - 1))) * 180 / Math.PI;
+    camera.setViewOffset(width, height, (.5 - x) * width, (.5 - y) * height, width, height);
+    renderer.render(scene, camera);
+    return loaded.some(stamp => Number.isFinite(stamp) && time - stamp < 380);
+  };
+}
