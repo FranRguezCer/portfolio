@@ -1,0 +1,67 @@
+---
+import '../styles/finale.css';
+const cv = import.meta.env.BASE_URL + 'cv/Francisco_Rodriguez_CV_';
+const files = { href: cv + 'es.pdf', 'data-href-es': cv + 'es.pdf', 'data-href-en': cv + 'en.pdf' };
+const email = 'fjrguezcerezo@gmail.com';
+---
+<section id="contact" hidden>
+  <p class="place"><span data-es="Contacto · La Palma" data-en="Contact · La Palma">Contacto · La Palma</span></p>
+  <h2 data-es="¿Y si hacemos algo juntos?" data-en="What could we build together?">¿Y si hacemos algo juntos?</h2>
+  <p class="intro" data-es="Ya conoces mi historia. Ahora me gustaría escuchar la tuya." data-en="You know my story now. I would love to hear yours.">Ya conoces mi historia. Ahora me gustaría escuchar la tuya.</p>
+  <div class="connect">
+    <a class="mail" href={'mailto:' + email}>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" aria-hidden="true">
+        <rect x="2" y="4.5" width="20" height="15" rx="3"/><path d="m3 6 9 7 9-7"/>
+      </svg>
+      {email}
+    </a>
+    <a href="https://www.linkedin.com/in/franciscojoserodriguezcerezo/" target="_blank" rel="noopener noreferrer">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path fill-rule="evenodd" d="M4 1.5h16a2.5 2.5 0 0 1 2.5 2.5v16a2.5 2.5 0 0 1-2.5 2.5H4A2.5 2.5 0 0 1 1.5 20V4A2.5 2.5 0 0 1 4 1.5ZM5 9v10h3V9Zm1.5-5a1.75 1.75 0 1 0 0 3.5 1.75 1.75 0 0 0 0-3.5ZM10 9v10h3v-5.3c0-2.8 3.7-3 3.7 0V19h3v-6.1c0-4.3-4.3-5.3-6.7-2.7V9Z"/>
+      </svg>
+      LinkedIn<svg class="out" aria-hidden="true"><use href="#external"/></svg>
+    </a>
+    <a href="https://github.com/FranRguezCer" target="_blank" rel="noopener noreferrer">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12 1a11 11 0 0 0-3.5 21.43c.56.1.76-.25.76-.54v-2.05c-3.07.67-3.72-1.3-3.72-1.3-.5-1.27-1.23-1.61-1.23-1.61-1-.68.08-.67.08-.67 1.11.08 1.69 1.14 1.69 1.14.99 1.69 2.59 1.2 3.22.92.1-.72.39-1.2.7-1.48-2.45-.27-5.03-1.22-5.03-5.44 0-1.2.43-2.19 1.14-2.96-.12-.28-.5-1.4.11-2.92 0 0 .93-.3 3.03 1.13a10.5 10.5 0 0 1 5.52 0c2.11-1.43 3.04-1.13 3.04-1.13.6 1.52.22 2.64.11 2.92.71.77 1.14 1.76 1.14 2.96 0 4.23-2.59 5.16-5.05 5.43.4.34.75 1.02.75 2.05v3.01c0 .29.2.65.76.54A11 11 0 0 0 12 1Z"/>
+      </svg>
+      GitHub<svg class="out" aria-hidden="true"><use href="#external"/></svg>
+    </a>
+  </div>
+</section>
+<section id="farewell" hidden>
+  <h2><span data-es="Gracias por viajar conmigo" data-en="Thank you for joining me">Gracias por viajar conmigo</span><em>.</em></h2>
+  <div class="iss-track" aria-hidden="true"></div>
+  <button id="iss" type="button" aria-haspopup="dialog" aria-controls="resume"
+    aria-label="Estación Espacial Internacional · Ver mi CV" data-aria-es="Estación Espacial Internacional · Ver mi CV" data-aria-en="International Space Station · View my CV">
+    <svg class="drawing" viewBox="0 0 100 60" aria-hidden="true">
+      <path d="M7 30H93M48 13h4v34h-4zM39 38h22M39 22h22M26 30V6h10v48H26zM10 30V6h10v48H10zM64 30V6h10v48H64zM80 30V6h10v48H80z"/>
+    </svg>
+    <canvas aria-hidden="true"></canvas>
+    <span class="iss-tip">ISS <span data-es="Ver mi CV" data-en="View my CV">Ver mi CV</span>
+      <svg viewBox="0 0 16 16" aria-hidden="true"><use href="#external"/></svg>
+    </span>
+  </button>
+</section>
+<dialog id="resume" aria-labelledby="resume-title">
+  <div class="pdf-tools">
+    <h2 id="resume-title">CV <span data-es="· ES" data-en="· EN">· ES</span></h2>
+    <div class="scale">
+      <button type="button" data-zoom="-1" aria-label="Reducir" data-aria-es="Reducir" data-aria-en="Zoom out">−</button>
+      <output>100%</output>
+      <button type="button" data-zoom="1" aria-label="Ampliar" data-aria-es="Ampliar" data-aria-en="Zoom in">+</button>
+    </div>
+    <a class="pdf-source" {...files} target="_blank" rel="noopener" aria-label="Abrir PDF en otra pestaña" data-aria-es="Abrir PDF en otra pestaña" data-aria-en="Open PDF in a new tab">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><use href="#external"/></svg>
+    </a>
+    <a {...files} download>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+      <span data-es="Descargar CV" data-en="Download CV">Descargar CV</span>
+    </a>
+    <form method="dialog"><button autofocus aria-label="Cerrar" data-aria-es="Cerrar" data-aria-en="Close">×</button></form>
+  </div>
+  <div class="document" tabindex="0">
+    <p role="status" data-es="Abriendo el CV…" data-en="Opening CV…">Abriendo el CV…</p>
+    <a class="pdf-error" {...files} target="_blank" rel="noopener" hidden data-es="No se ha podido cargar la vista previa. Abrir el PDF original." data-en="Preview unavailable. Open the original PDF.">No se ha podido cargar la vista previa. Abrir el PDF original.</a>
+  </div>
+</dialog>

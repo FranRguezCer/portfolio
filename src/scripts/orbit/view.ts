@@ -1,5 +1,5 @@
 export const mix = (a: number, b: number, t: number) => a + (b - a) * t;
-export const finalStage = 9;
+export const finalStage = 12;
 export const anchieta = { lon: -16.3209, lat: 28.4818 };
 export const uoc = { lon: 2.1946, lat: 41.4066 };
 export function smooth(start: number, end: number, value: number) {
@@ -24,17 +24,22 @@ export function framing(progress: number, width: number, height: number) {
     lon: -7.8, lat: 35, span: radians * Math.max(portrait ? 33 : 20, (portrait ? 23.8 : 32) / aspect),
     x: portrait ? .5 : .626, y: portrait ? .327 : .5,
   };
+  const home = { lon: -17.846, lat: 28.65, span: radians * (portrait ? 1.18 : .63), x: portrait ? .5 : .304, y: portrait ? .275 : .5 };
+  const closingDiameter = Math.min(.56, aspect * .54);
   const path = [
     { lon: -16, lat: 18, span: initialSpan, x: portrait ? .50 : .711, y: portrait ? .323 : .504 },
     { lon: -3.8, lat: 40, span: radians * Math.max(17, 15 / aspect), x: portrait ? .5 : .675, y: portrait ? .335 : .50 },
     { lon: -15.85, lat: 28.36, span: radians * Math.max(3.75, (portrait ? 5.85 : 9.3) / aspect), x: portrait ? .5 : .615, y: portrait ? .328 : .56 },
-    { lon: -17.846, lat: 28.65, span: radians * (portrait ? 1.18 : .63), x: portrait ? .5 : .304, y: portrait ? .275 : .5 },
+    home,
     { lon: -17.846, lat: 28.65, span: radians * (portrait ? Math.max(.88, .345 / aspect) : .535), x: .5, y: .5 },
     islands,
     { ...anchieta, span: radians * (portrait ? .29 : .208), x: portrait ? .30 : .544, y: portrait ? .35 : .50 },
     online,
     { ...uoc, span: radians * (portrait ? .173 : .137), x: portrait ? .30 : .553, y: portrait ? .35 : .50 },
     { lon: -17.846, lat: 28.65, span: radians * (portrait ? Math.max(.74, .36 / aspect) : .52), x: .5, y: .5 },
+    { ...home, x: portrait ? .5 : .72, y: portrait ? .32 : .5 },
+    home,
+    { lon: -16, lat: 18, span: initialSpan * fraction / closingDiameter, x: .5, y: .54 },
   ];
   const segment = Math.min(finalStage - 1, Math.floor(progress));
   let a = path[segment], b = path[segment + 1];
@@ -54,9 +59,11 @@ export function framing(progress: number, width: number, height: number) {
   // Traverse most of the distance when the camera is high above the islands.
   const aim = segment < 4 ? 1 - Math.pow(1 - t, [1.55, 1.8, 2.15, 1][segment])
     : Math.abs(b.span - a.span) < .00001 ? t : (span - a.span) / (b.span - a.span);
-  const distance = 1 + (orbitDistance - 1) * Math.pow(span / initialSpan, .72);
+  const distance = 1 + (orbitDistance - 1) * Math.pow(Math.min(1,span / initialSpan), .72);
   return {
     width, height, span, distance, progress,
+    // Retrace the globe's light, cloud and texture transitions on departure.
+    zoom: segment === 11 ? 3 * (1 - t) : progress,
     x: mix(a.x, b.x, pan), y: mix(a.y, b.y, pan),
     lon: mix(a.lon, b.lon, aim), lat: mix(a.lat, b.lat, aim),
     radius: height * Math.sqrt((distance - 1) / (distance + 1)) / span,

@@ -130,7 +130,7 @@ void main() {
   night += vec3(1.26, .66, .235) * pow(lamps, .78) + vec3(.22, .39, .54) * lamps * lamps;
   vec3 color = mix(night, lit, noon);
   // Preserve the island relief under the two landmarks, even at night.
-  float map = smoothstep(3.2, 4., zoom);
+  float map = smoothstep(3.2, 4., zoom) * (1. - smoothstep(10., 11., zoom));
   color += day * vec3(.12, .17, .24) * (1. - noon) * (1. - water) * map;
   color *= 1. - .32 * water * map;
   vec3 warmth = mix(vec3(.26, .105, .028), vec3(.33, .093, .057), smoothstep(.0, .6, sun.z));

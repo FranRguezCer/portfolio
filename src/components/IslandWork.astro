@@ -6,14 +6,14 @@ type TextPair = { es: string; en: string };
 type Place = {
   id: string; stage: number; icon: string; lat: number; lon: number;
   location: string; locationEn?: string; name: string; shortName?: string;
-  role: string; roleEn?: string; dates: TextPair; story: TextPair[];
+  role: string; roleEn?: string; dates: TextPair; years?: string; story: TextPair[];
   project?: TextPair & { title: TextPair };
   links: { name: string; en?: string; url: string }[];
 };
 const places: Place[] = [
   {
     id: 'gtc', stage: 4, icon: 'dome', lat: 28.75667, lon: -17.89194,
-    location: 'Roque de los Muchachos', name: 'GRANTECAN',
+    location: 'Roque de los Muchachos', name: 'GRANTECAN', years: '2025 – 2026',
     role: 'Data & AI Engineer', dates: { es: 'Jul 2025 – Jul 2026', en: 'Jul 2025 – Jul 2026' },
     story: [
       {
@@ -33,7 +33,7 @@ const places: Place[] = [
   },
   {
     id: 'cabildo', stage: 4, icon: 'palace', lat: 28.68146, lon: -17.76569,
-    location: 'Santa Cruz de La Palma', name: 'Cabildo de La Palma',
+    location: 'Santa Cruz de La Palma', name: 'Cabildo de La Palma', years: '2024 – 2025',
     role: 'Data Scientist', dates: { es: 'Ene 2024 – Ene 2025', en: 'Jan 2024 – Jan 2025' },
     story: [
       {
@@ -57,7 +57,7 @@ const places: Place[] = [
   {
     id: 'physics', stage: 6, icon: 'cap', ...anchieta,
     location: 'Campus de Anchieta', name: 'Universidad de La Laguna',
-    role: 'Grado en Física', roleEn: 'BSc in Physics', dates: { es: '2021', en: '2021' },
+    role: 'Grado en Física', roleEn: 'BSc in Physics', dates: { es: 'Graduación en 2021', en: 'Graduated in 2021' },
     story: [
       {
         es: 'En la Facultad de Ciencias aprendí a pasar de una pregunta a una medición. En Técnicas Astrofísicas planifiqué observaciones con el telescopio IAC80, en el Teide, y aprendí a corregir y alinear imágenes astronómicas.',
@@ -66,6 +66,10 @@ const places: Place[] = [
       {
         es: 'En La Laguna escribí mis primeros scripts en Python. Me gustaba poder probar una idea, cambiar unas líneas y ver qué pasaba. Seguí experimentando incluso después de terminar la carrera.',
         en: 'I wrote my first Python scripts in La Laguna. I loved being able to test an idea, change a few lines and see what happened. I kept experimenting long after graduation.',
+      },
+      {
+        es: 'A veces me tocaba a mí explicar el porqué de las cosas. Mientras estudiaba, daba clases particulares de física, matemáticas y química a estudiantes de secundaria.',
+        en: 'Sometimes I was the one answering the “why” questions. Alongside my degree, I tutored secondary school students in physics, maths and chemistry.',
       },
     ],
     project: {
@@ -79,7 +83,7 @@ const places: Place[] = [
     id: 'data-science', stage: 8, icon: 'screen', ...uoc,
     location: 'Barcelona · Campus virtual', locationEn: 'Barcelona · Virtual campus',
     name: 'Universitat Oberta de Catalunya', shortName: 'UOC',
-    role: 'Máster en Ciencia de Datos y Big Data', roleEn: 'MSc in Data Science and Big Data', dates: { es: '2025', en: '2025' },
+    role: 'Máster en Ciencia de Datos y Big Data', roleEn: 'MSc in Data Science and Big Data', dates: { es: 'Graduación en 2025', en: 'Graduated in 2025' },
     story: [
       {
         es: 'La física me había enseñado a construir modelos, contrastarlos con datos y entender sus límites. Quería aplicar esa forma de pensar al software. Desde La Palma estudié a distancia cómo visualizar datos y desarrollar modelos de aprendizaje automático.',
@@ -111,6 +115,10 @@ const places: Place[] = [
   <symbol id="screen" viewBox="0 0 64 64"><path d="M10 44V16h44v28M4 44h56l-4 5H8Z M28 24l-6 6 6 6m8-12 6 6-6 6"/></symbol>
 </svg>
 <div id="work-map" hidden inert role="group" aria-label="Lugares interactivos" data-aria-es="Lugares interactivos" data-aria-en="Interactive places">
+  <div class="work-heading">
+    <p class="place"><span data-es="Experiencia laboral" data-en="Work experience">Experiencia laboral</span></p>
+    <h2><span data-es="De la costa a las estrellas" data-en="From the coast to the stars">De la costa a las estrellas</span><em>.</em></h2>
+  </div>
   {places.map(place => (
     <div class="landmark" data-stage={place.stage} data-lat={place.lat} data-lon={place.lon}>
       <svg class="leader" aria-hidden="true">
@@ -124,6 +132,7 @@ const places: Place[] = [
         </span>
         <span class="map-place" data-es={place.location} data-en={place.locationEn ?? place.location}>{place.location}</span>
         <span class="map-title">{place.shortName ?? place.name}<span class="open-plus" aria-hidden="true">+</span></span>
+        {place.years && <span class="map-years">{place.years}</span>}
       </button>
     </div>
   ))}

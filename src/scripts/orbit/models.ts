@@ -1,9 +1,10 @@
 import {
-  Box3, BoxGeometry, BufferGeometry, Color, CylinderGeometry, DirectionalLight, DoubleSide,
+  Box3, BoxGeometry, BufferGeometry, CanvasTexture, Color, CylinderGeometry, DirectionalLight, DoubleSide,
   Float32BufferAttribute, Group, HemisphereLight, IcosahedronGeometry, InstancedMesh,
   MeshPhongMaterial, Object3D, OrthographicCamera, PCFShadowMap, Scene, Vector3, WebGLRenderer,
   Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace, TextureLoader, type Texture,
 } from 'three';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
 const tau = Math.PI * 2;
 const up = new Vector3(0, 1, 0);
@@ -289,14 +290,14 @@ function faculty() {
   return k.build();
 }
 
-function virtualCampus(logo?: Texture) {
-  const k = new Kit();
-  const graphite = 0x273342, aluminium = 0xabc0cf, ceramic = 0xf8f2e7;
-  // A small home desk, with the virtual classroom open on the laptop.
-  k.part(drum,0x453533,0,-.094,0,2.66,.22,1.90);
-  k.part(drum,0xae7350,0,.02,0,2.675,.07,1.918);
-  k.block(graphite,0,.094,.084,2.87,.074,1.87);
-  k.block(aluminium,0,.15,.084,2.91,.083,1.9);
+function laptop(k: Kit) {
+  const graphite = 0x273342, aluminium = 0xabc0cf;
+  k.part(new RoundedBoxGeometry(2.91,.132,1.91,3,.058),aluminium,0,.12,.084);
+  k.block(graphite,0,.153,1.039,.52,.021,.005);
+  for (const dir of [-1,1]) {
+    k.block(graphite,dir*1.453,.118,-.58,.013,.024,.17);
+    k.block(graphite,dir*1.453,.118,-.35,.013,.024,.17);
+  }
   k.block(graphite,0,.188,-.161,2.53,.014,.951);
   for (let j=0;j<5;j++) {
     for (let i=0;i<14;i++) {
@@ -308,10 +309,28 @@ function virtualCampus(logo?: Texture) {
   k.block(0x7d94a8,0,.193,.667,.932,.012,.516);
   k.block(0xb5c9d6,0,.203,.667,.911,.01,.5);
   const slope = -.17;
-  k.block(aluminium,0,1.102,-1.005,2.93,1.91,.082).rotation.x = slope;
-  k.block(0x132136,0,1.106,-.961,2.91,1.886,.036).rotation.x = slope;
+  k.part(new RoundedBoxGeometry(2.93,1.91,.082,3,.04),aluminium,0,1.102,-1.005).rotation.x = slope;
+  k.part(new RoundedBoxGeometry(2.91,1.886,.036,3,.018),0x132136,0,1.106,-.961).rotation.x = slope;
   k.block(white,0,1.109,-.938,2.73,1.65,.012).rotation.x = slope;
   k.block(0x5d84ab,0,1.982,-1.092,.034,.034,.013);
+}
+
+function display(group: Group, texture: Texture) {
+  texture.colorSpace = SRGBColorSpace;
+  const screen = new Mesh(new PlaneGeometry(2.73,1.65),new MeshBasicMaterial({map:texture}));
+  screen.position.set(0,1.112,-.925);
+  screen.rotation.x = -.17;
+  group.add(screen);
+  return group;
+}
+
+function virtualCampus(logo?: Texture) {
+  const k = new Kit();
+  const ceramic = 0xf8f2e7;
+  // A small home desk, with the virtual classroom open on the laptop.
+  k.part(drum,0x453533,0,-.094,0,2.66,.22,1.90);
+  k.part(drum,0xae7350,0,.02,0,2.675,.07,1.918);
+  laptop(k);
   for (let i=0;i<2;i++) {
     const y = .108+i*.135;
     k.block(0xffefd7,1.94,y,.16,.598,.102,.859);
@@ -333,21 +352,96 @@ function virtualCampus(logo?: Texture) {
   }
   const group=k.build();
   if (logo && logo.image instanceof HTMLImageElement) {
-    logo.colorSpace = SRGBColorSpace;
     // Fit the supplied wordmark to the screen without stretching the logo.
     const portion = (2.73 / 1.65) / (logo.image.width / logo.image.height);
     logo.repeat.x = portion;
     logo.offset.x = (1 - portion) / 2;
-    const screen = new Mesh(new PlaneGeometry(2.73,1.65),new MeshBasicMaterial({map:logo}));
-    screen.position.set(0,1.112,-.925);
-    screen.rotation.x=slope;
-    group.add(screen);
+    display(group,logo);
   }
   return group;
 }
 
+function notebook() {
+  const k = new Kit();
+  laptop(k);
+  const screen = document.createElement('canvas');
+  screen.width = 1000;
+  screen.height = 604;
+  const ctx = screen.getContext('2d')!;
+  const sky = ctx.createRadialGradient(500,350,10,500,350,600);
+  sky.addColorStop(0, '#10558d');
+  sky.addColorStop(.58, '#0b2251');
+  sky.addColorStop(1, '#020a20');
+  ctx.fillStyle = sky;
+  ctx.fillRect(0,0,1000,604);
+  for (let i=0; i<680; i++) {
+    const r = k.random() ** 3 * 3;
+    ctx.fillStyle = 'rgba(204,239,255,' + k.random() + ')';
+    ctx.fillRect(k.random()*1000,k.random()*604,r,r);
+  }
+  // A luminous wave of data points follows the curvature of the Atlantic.
+  for (let row=0; row<48; row++) {
+    const u = row/48;
+    ctx.fillStyle = 'hsla(' + (185 + 67*u) + ',98%,' + (82-20*u) + '%,.9)';
+    for (let x=0; x<1000; x+=6) {
+      const y = 266 + u*136 + 102*Math.sin(x*.0064+u*1.82) + 52*Math.cos(x*.012-u*2.6);
+      ctx.beginPath();
+      ctx.arc(x,y,1.25+k.random()*.95,0,tau);
+      ctx.fill();
+    }
+  }
+  return display(k.build(),new CanvasTexture(screen));
+}
+
+// Stylised ISS. Two solar wings flank the exposed truss, with the pressurised
+// modules running at right angles to it.
+function spaceStation() {
+  const k = new Kit();
+  for (const y of [-.085,.085]) {
+    for (const z of [-.08,.08]) k.beam(white,.025,[-3.4,y,z],[3.4,y,z]);
+  }
+  for (let i=-16; i<16; i++) {
+    const a = i*.21;
+    k.beam(silver,.026,[a,.085,.08],[a+.21,-.085,.08]);
+    k.beam(white,.021,[a,-.085,.08],[a+.21,.085,.08]);
+  }
+  const module = (x:number,y:number,z:number,length:number,r:number) => {
+    k.beam(white,r,[x,y,z-length/2],[x,y,z+length/2]);
+    for (const end of [-1,1]) {
+      const edge = z + end*length/2;
+      k.beam(stone,r*.92,[x,y,edge],[x,y,edge+.07*end]);
+      k.beam(silver,r*.74,[x,y,edge+.07*end],[x,y,edge+.14*end]);
+    }
+  };
+  module(0,.01,.44,1.37,.237);
+  module(0,.01,-.96,1.08,.189);
+  module(0,.01,1.74,.65,.185);
+  k.beam(white,.135,[-1.02,0,1.24],[.89,0,1.24]);
+  k.beam(silver,.11,[-.6,0,-.66],[.6,0,-.66]);
+  for (const sign of [-1,1]) {
+    k.block(silver,sign*1.44,.05,0,.53,.42,.49);
+    for (let j=0;j<3;j++) k.block(white,sign*(.62+j*.265),-.04,-.73,.24,.055,1.05);
+    for (let j=0;j<4;j++) {
+      const x = sign*(1.93+.47*j);
+      for (const dir of [-1,1]) {
+        const z=dir*1.17;
+        k.block(0xffcd85,x,.018,z,.435,.048,1.87);
+        k.block(j%2 ? 0x203965 : 0x465b91,x,.047,z,.38,.018,1.81);
+        k.block(0xc9a465,x,.063,z,.022,.018,1.86);
+        for(let i=-4;i<=4;i++) k.block(0xacc6df,x,.064,z+i*.192,.4,.014,.017);
+        k.beam(white,.028,[x,0,0],[x,0,dir*.27]);
+      }
+    }
+  }
+  k.beam(white,.043,[.48,.08,0],[.68,.74,-.53]);
+  k.beam(white,.043,[.68,.74,-.53],[.89,.38,-1.07]);
+  k.part(drum,white,-.43,.35,.47,.23,.09,.23).rotation.z = .76;
+  const group = k.build();
+  group.rotation.z = .31;
+  return group;
+}
+
 // A single offscreen WebGL context draws the previews and the active model.
-// Static thumbnails never need a second render loop.
 export async function createModels() {
   const logo = await new TextureLoader().loadAsync(import.meta.env.BASE_URL + 'orbit/uoc.webp').catch(() => undefined);
   const renderer = new WebGLRenderer({ alpha: true, antialias: true });
@@ -362,34 +456,37 @@ export async function createModels() {
   sun.shadow.bias = -.00025;
   const rim = new DirectionalLight(0xb9ddff, 2.1);
   rim.position.set(3, 5, -5);
-  scene.add(new HemisphereLight(0xd6e8ff,0xa9b8de,1.85), sun, rim);
+  scene.add(new HemisphereLight(0xd6e8ff,0xa9b8de,1.85), rim);
   const camera = new OrthographicCamera(-1,1,1,-1,.1,60);
-  const buildings = [telescope(), palace(), faculty(), virtualCampus(logo)];
+  const buildings = [telescope(), palace(), faculty(), virtualCampus(logo), notebook(), spaceStation()];
+  // The models stay still while the camera turns, so their light-space depth
+  // never changes. Keep each shadow map instead of rebuilding it per frame.
+  const lights = buildings.map(() => sun.clone());
   const centers = buildings.map(model => new Box3().setFromObject(model).getCenter(new Vector3()));
   let current = -1;
   function draw(index: number, canvas: HTMLCanvasElement, angle: number, thumbnail = false) {
     if (current !== index) {
-      if (current >= 0) scene.remove(buildings[current]);
-      scene.add(buildings[index]);
+      if (current >= 0) scene.remove(buildings[current],lights[current]);
+      scene.add(buildings[index],lights[index]);
       current = index;
-      renderer.shadowMap.needsUpdate = true;
+      renderer.shadowMap.needsUpdate = !lights[index].shadow.map;
     }
     const ratio = Math.min(2, window.devicePixelRatio || 1);
-    const w = thumbnail ? 540 : Math.round(canvas.clientWidth * ratio);
-    const h = thumbnail ? 440 : Math.round(canvas.clientHeight * ratio);
+    const w = thumbnail ? 432 : Math.round(canvas.clientWidth * ratio);
+    const h = thumbnail ? 352 : Math.round(canvas.clientHeight * ratio);
     if (!w || !h) return;
     if (renderer.domElement.width !== w || renderer.domElement.height !== h) {
       renderer.setSize(w,h,false);
     }
     const aspect = w/h;
-    const half = Math.max([2.78, 2.94, 2.73, 2.19][index], [2.95, 3.22, 3.37, 2.95][index]/aspect);
+    const half = Math.max([2.78, 2.94, 2.73, 2.19,1.52,2.92][index], [2.95, 3.22, 3.37, 2.95,1.86,4.35][index]/aspect);
     camera.top = half;
     camera.bottom = -half;
     camera.left = -half*aspect;
     camera.right = half*aspect;
-    const azimuth = [.52, -.49, -.58, .38][index] - angle;
+    const azimuth = [.52, -.49, -.58, .38, .11, -.37][index] - angle;
     const focus = centers[index];
-    camera.position.set(9*Math.sin(azimuth),[4.12,3.3,4.4,4.15][index],9*Math.cos(azimuth)).add(focus);
+    camera.position.set(9*Math.sin(azimuth),[4.12,3.3,4.4,4.15,3.1,10.8][index],9*Math.cos(azimuth)).add(focus);
     camera.lookAt(focus);
     camera.updateProjectionMatrix();
     renderer.render(scene, camera);

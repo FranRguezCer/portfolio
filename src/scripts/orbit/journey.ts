@@ -3,6 +3,7 @@ import { followScroll, scrollTarget } from './motion';
 import { finalStage, framing, smooth, sunlight, type Frame } from './view';
 import { initWork } from './work';
 import { initEducation } from './education';
+import { initFinale } from './finale';
 
 const viewport = document.querySelector<HTMLElement>('.viewport')!;
 const canvas = document.querySelector<HTMLCanvasElement>('#earth')!;
@@ -16,7 +17,8 @@ const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('.steps 
 const advance = document.querySelector<HTMLButtonElement>('#advance')!;
 const dialog = document.querySelector<HTMLDialogElement>('dialog[aria-labelledby="credits"]')!;
 const work = initWork(wake);
-const showEducation = initEducation(wake, go);
+const showEducation = initEducation(go);
+const showFinale = initFinale(wake);
 const local = document.querySelector<HTMLElement>('#local')!;
 const { showLocal, getSunTimes } = initLocal();
 const preview = new URLSearchParams(location.search).get('luz');
@@ -60,10 +62,10 @@ function showFallback(frame: Frame, stage: number) {
     { name: 'laguna', west: -16.56, north: 28.64, dx: .52, dy: .32 },
     { name: 'barcelona', west: 1.99, north: 41.52, dx: .41, dy: .24 },
   ];
-  const map = maps[[0,1,2,3,3,2,4,1,5,3][stage]];
+  const map = maps[[0,1,2,3,3,2,4,1,5,3,3,3,0][stage]];
   const sy = height * Math.PI / (180 * span);
   const sx = sy * Math.cos(lat * Math.PI / 180);
-  const globe = stage === 0;
+  const globe = stage === 0 || stage === finalStage;
   fallback.className = globe ? 'visible globe' : 'visible';
   const base = import.meta.env.BASE_URL + 'orbit/' + map.name;
   fallback.style.backgroundImage = 'url("' + base + '.webp")';
@@ -76,6 +78,7 @@ function showFallback(frame: Frame, stage: number) {
 
 let active = -1;
 let width = 0, height = 0, distance = 1;
+let fraction = 0;
 let destination: number | undefined;
 let lastFrame = 0;
 let animation = 0;
@@ -92,7 +95,8 @@ function wake() {
 function render(time: number) {
   animation = 0;
   const reduced = reduceMotion.matches;
-  const target = scrollTarget(window.scrollY / distance);
+  fraction = window.scrollY / distance;
+  const target = scrollTarget(fraction);
   if (destination !== undefined && Math.abs(target - destination) * distance > finalStage) destination = undefined;
   const elapsed = Math.min(32, time - lastFrame);
   lastFrame = time;
@@ -138,18 +142,22 @@ function updateStory(frame: Frame, reduced: boolean) {
     element.style.setProperty('--rise', reduced ? '0px' : rise + 'px');
     if (i === stage) local.style.opacity = String(alpha);
   });
-  const visibility = 1 - smooth(.15, .75, progress);
+  const visibility = 1 - smooth(.15, .75, frame.zoom);
   air.style.opacity = String(visibility);
   if (visibility > 0) {
     air.style.setProperty('--center', width * frame.x + 'px ' + height * frame.y + 'px');
     air.style.setProperty('--halo', frame.radius * 1.4 + 'px');
-    stars.style.transform = 'scale(' + (1 + progress * .12) + ')';
+    stars.style.transform = 'scale(' + (1 + frame.zoom * .12) + ')';
   }
-  shade.style.setProperty('--map', String(smooth(.22, .83, progress) * (1 - smooth(3.12, 3.64, progress))));
+  const arrivalShade = smooth(.22,.83,progress) * (1 - smooth(3.12,3.64,progress));
+  const contactShade = smooth(10.2,10.87,progress) * (1 - smooth(11.12,11.65,progress));
+  shade.style.setProperty('--map', String(arrivalShade + contactShade));
   shade.style.setProperty('--veil', 100 * (1 - smooth(2.07, 2.59, progress)) + '%');
-  shade.style.setProperty('--east', 100 * smooth(2.23, 2.78, progress) * (1 - smooth(3.12,3.55,progress)) + '%');
-  work.update(frame);
+  const east = smooth(2.23, 2.78, progress) * (1 - smooth(3.12,3.55,progress));
+  shade.style.setProperty('--east', 100 * Math.max(east, contactShade) + '%');
   showEducation(frame);
+  showFinale(frame);
+  work.update(frame);
   if (!draw || contextLost) showFallback(progress >= 3 && progress <= 4 ? frame : framing(stage, width, height), stage);
 }
 
@@ -157,7 +165,12 @@ function resize() {
   previousProgress = -1;
   width = viewport.clientWidth;
   height = viewport.clientHeight;
-  distance = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  const nextDistance = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  // Keep the same point in the trip if a rotation changes the page height.
+  if (active >= 0 && distance !== nextDistance) {
+    window.scrollTo({ top: fraction * nextDistance, behavior: 'instant' });
+  }
+  distance = nextDistance;
   starfield(width, height);
   wake();
 }
@@ -175,7 +188,11 @@ function syncButtons() {
   });
 }
 
-document.addEventListener('pp:lang', syncButtons);
+document.addEventListener('pp:lang', () => {
+  syncButtons();
+  previousProgress = -1;
+  wake();
+});
 syncButtons();
 buttons.forEach((el, i) => el.addEventListener('click', () => go(i)));
 advance.addEventListener('click', () => go((active + 1) % buttons.length));
@@ -186,7 +203,8 @@ dialog.addEventListener('click', e => {
   if (e.target === dialog && !dialog.matches(':hover')) dialog.close();
 });
 window.addEventListener('scroll', wake, { passive: true });
-const routes = new Map([['#experiencia',4], ['#formacion',5], ['#ull',6], ['#uoc',8], ['#cursos',finalStage]]);
+const routes = new Map([['#experiencia',4], ['#formacion',5], ['#ull',6], ['#uoc',8],
+  ['#cursos',9], ['#ia',10], ['#contacto',11], ['#cv',finalStage]]);
 function visitHash() {
   const step = routes.get(location.hash);
   if (step !== undefined) go(step);

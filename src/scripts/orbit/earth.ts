@@ -108,9 +108,9 @@ export async function createGlobe(canvas: HTMLCanvasElement, wake: () => void) {
     }
     const drift = reduced ? 0 : time * .00000058;
     uniforms.drift.value = drift % 1;
-    uniforms.zoom.value = progress;
+    uniforms.zoom.value = frame.zoom;
     uniforms.degrees.value = span * 180 / Math.PI;
-    const turn = Math.sin(drift * 62) * 2.4 * (1 - smooth(0, .6, progress));
+    const turn = Math.sin(drift * 62) * 2.4 * (1 - smooth(0, .6, frame.zoom));
     globe.rotation.set(lat * Math.PI / 180, -(90 + lon + turn) * Math.PI / 180, 0, 'XYZ');
     camera.position.z = distance;
     camera.fov = 2 * Math.atan(span / (2 * (distance - 1))) * 180 / Math.PI;

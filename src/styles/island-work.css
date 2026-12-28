@@ -12,6 +12,26 @@
 }
 #work-map[inert] :is(button,g) { pointer-events: none; }
 .masthead { z-index: 1; }
+.work-heading {
+  position: absolute;
+  left: 67%;
+  top: 21%;
+  width: 29%;
+}
+.work-heading h2 {
+  margin-left: -.05em;
+  font-size: min(3.35vw, 6.8vh);
+  font-weight: 565;
+  letter-spacing: -.06em;
+  line-height: 1.07;
+  text-wrap: balance;
+}
+.work-heading .place { margin-bottom: 1.35vh; }
+.campus .work-heading { display: none; }
+.map-years { margin-top: .5em; color: #cee3fc; font-size: clamp(13px,1.04vw,21px); letter-spacing: .05em; }
+.miniature.ready canvas, .notebook.ready canvas { touch-action: pan-y; cursor: grab; }
+.miniature.ready canvas:active, .notebook.ready canvas:active { cursor: grabbing; }
+.map-stop { user-select: none; }
 .leader { overflow: visible; filter: drop-shadow(0 1px 3px #010613); }
 .leader g { pointer-events: auto; cursor: pointer; }
 .leader path { fill: none; stroke: #e2f4ffbc; stroke-width: 1.15; }
@@ -82,14 +102,19 @@
 .map-stop:is(:hover, :focus-visible) .open-plus { background: white; color: #071934; text-shadow: none; }
 @media (max-aspect-ratio: 11/10) {
   #work-map { background: linear-gradient(#020a18ad, transparent 31% 70%, #020a18ad); }
-  .map-stop { width: 49%; left: 26%; top: 19%; }
-  .landmark + .landmark .map-stop { width: 53%; left: 72%; top: 78%; }
+  .work-heading { left: 52%; top: 15%; width: 46%; }
+  .work-heading .place { font-size: min(2.24vw, 1.45vh); letter-spacing: .12em; gap: .55em; }
+  .work-heading .place::before { width: 1.3em; }
+  .work-heading .place::after { display:none; }
+  .work-heading h2 { font-size: min(5.2vw, 3.6vh); }
+  .map-stop { width: 49%; left: 26%; top: 23%; }
+  .landmark + .landmark .map-stop { width: 53%; left: 72%; top: 76%; }
+  .map-years { font-size: min(3.35vw,1.72vh); margin-top: .35em; }
   .map-stop .miniature { width: min(30vw, 14vh); }
   .map-stop .map-place { font-size: clamp(8px, 2vw, 12px); letter-spacing: .11em; margin: .4vh 0 .42em; }
   .map-title { font-size: min(4.7vw, 3.2vh); }
 }
 @media (max-width: 680px) {
-  .steps button { width: 5.3vw; }
   .explore { text-align: left; max-width: 8em; }
   #advance .arrow { flex-shrink: 0; }
 }

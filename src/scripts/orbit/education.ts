@@ -1,6 +1,6 @@
-import { anchieta, finalStage, project, smooth, station, uoc, type Frame } from './view';
+import { anchieta, project, smooth, station, uoc, type Frame } from './view';
 
-export function initEducation(wake: () => void, go: (stage: number) => void) {
+export function initEducation(go: (stage: number) => void) {
   const section = document.querySelector<HTMLElement>('#education')!;
   const chapters = [...section.querySelectorAll<HTMLElement>('.study')];
   const flight = section.querySelector<HTMLElement>('.flight')!;
@@ -9,22 +9,33 @@ export function initEducation(wake: () => void, go: (stage: number) => void) {
   destination.addEventListener('click', () => go(flight.classList.contains('online') ? 8 : 6));
   const paths = flight.querySelectorAll('path');
   const signal = flight.querySelector<SVGCircleElement>('.signal')!;
-  const training = document.querySelector<HTMLDialogElement>('#training')!;
-  let visited = false;
+  const lab = section.querySelector<HTMLElement>('#lab')!;
+  const training = lab.querySelector<HTMLElement>('#training')!;
+  const ideas = [...training.querySelectorAll<HTMLElement>('.idea')];
+  let pinned: HTMLElement | null = null;
 
-  function showCourses() {
-    if (document.querySelector('dialog[open]')) return;
-    visited = true;
-    training.showModal();
-    training.scrollTop = 0;
+  function expand(active: HTMLElement | null) {
+    for (const idea of ideas) {
+      idea.querySelector('button')!.setAttribute('aria-expanded', String(idea === active));
+      idea.querySelector('p')!.hidden = idea !== active;
+    }
   }
-  section.querySelector('[data-detail="training"]')!.addEventListener('click',showCourses);
-  training.addEventListener('close', wake);
-  training.addEventListener('click', e => {
-    if (e.target !== training) return;
-    const rect = training.getBoundingClientRect();
-    if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) training.close();
+  function collapse() {
+    pinned = null;
+    expand(null);
+  }
+  for (const idea of ideas) {
+    idea.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') expand(idea); });
+    idea.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') expand(pinned); });
+    idea.querySelector('button')!.addEventListener('click', () => {
+      pinned = pinned === idea ? null : idea;
+      expand(pinned);
+    });
+  }
+  document.addEventListener('pointerdown', e => {
+    if (pinned && !training.contains(e.target as Node)) collapse();
   });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !lab.hidden) collapse(); });
 
   function route(frame: Frame, online: boolean) {
     const a = project(frame, station);
@@ -47,13 +58,25 @@ export function initEducation(wake: () => void, go: (stage: number) => void) {
   return function update(frame: Frame) {
     const { progress } = frame;
     const stage = Math.round(progress);
-    if (progress < finalStage - .35) visited = false;
-    section.hidden = progress <= 4.25;
+    const showLab = progress > 8.5 && progress < 10.5;
+    const courses = 1 - smooth(.08,.47,Math.abs(progress - 9));
+    if (!training.inert && courses < .25) collapse();
+    training.inert = courses < .25;
+    training.hidden = courses === 0;
+    lab.hidden = !showLab;
+    if (showLab) {
+      const alpha = smooth(8.5,8.94,progress) * (1-smooth(10.08,10.5,progress));
+      lab.inert = alpha < .25;
+      lab.style.setProperty('--lab', String(alpha));
+      lab.style.setProperty('--courses', String(courses));
+      lab.style.setProperty('--slide', String(smooth(9.06,10,progress)));
+    }
+    section.hidden = progress <= 4.25 || progress >= 10.75;
     if (section.hidden) return;
     const fade = 1 - smooth(.15,.5,Math.abs(progress-stage));
     section.style.setProperty('--fade',String(fade));
-    section.style.setProperty('--dim', String(.74 * smooth(8.65, 9, progress)));
-    section.style.setProperty('--veil', String(smooth(4.25,4.84,progress)));
+    section.style.setProperty('--dim', String(.77 * smooth(8.52, 9, progress)));
+    section.style.setProperty('--veil', String(smooth(4.25,4.84,progress) * (1-smooth(10.07,10.75,progress))));
     chapters.forEach(chapter => {
       chapter.hidden = Number(chapter.dataset.step) !== stage;
       chapter.inert = fade < .25;
@@ -61,8 +84,5 @@ export function initEducation(wake: () => void, go: (stage: number) => void) {
     flight.hidden = (stage !== 5 && stage !== 7) || fade < .01;
     flight.inert = fade < .25;
     if (!flight.hidden) route(frame, stage === 7);
-    // Let the return to La Palma finish. Dismissing the dialog keeps it closed
-    // until the visitor leaves this stop and deliberately comes back.
-    if (!visited && progress === finalStage) showCourses();
   };
 }

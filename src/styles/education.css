@@ -22,7 +22,7 @@
   transform: translateY(-50%);
   text-shadow: 0 2px 20px #00071373;
 }
-.study h2, #training h2 {
+.study h2 {
   letter-spacing: -.061em;
   font-size: min(4.55vw, 8.6vh);
   line-height: 1.055;
@@ -49,13 +49,7 @@
 .study-action .open-plus { font-size: 1em; }
 .study-action:hover { color: white; }
 .study-action:hover .open-plus { background: white; color: #051325; }
-.study[data-step="9"] {
-  width: 88%;
-  left: 6%;
-  text-align: center;
-}
-.study[data-step="9"] .place { justify-content:center; }
-.study[data-step="9"] .place::after { content: ''; width: 2.85em; height: 1px; background: currentColor; }
+.study[data-step="8"] h2 { font-size: min(4.05vw,7.8vh); }
 .flight { opacity: var(--fade); }
 .flight-arc { fill: none; }
 .arc-glow { stroke: #8cd8ff; stroke-width: 5; filter: blur(5px); }
@@ -136,45 +130,6 @@
 #experience article:has(.thesis) { padding-block: 42px 32px; }
 #experience article:has(.thesis) h2 { font-size: clamp(30px, 2.9vw, 43px); text-wrap: balance; }
 #experience .thesis p { color: #e4edf5; }
-html:has(#training[open]) { overflow: hidden; }
-#training {
-  background: radial-gradient(ellipse at 85% -20%, #162941, transparent 68%), #07101e;
-  color: #dae2ec;
-  width: min(92vw, 670px);
-  max-width: none;
-  padding: clamp(28px, 4vw, 52px);
-  max-height: 87dvh;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  border-color: #b6dafe36;
-  font-size: clamp(14px, 1.12vw, 16px);
-  line-height: 1.55;
-}
-#training::backdrop { background: #01051159; backdrop-filter: blur(5px); }
-#training .place { margin-bottom: 12px; }
-#training h2 { font-size: clamp(30px, 3.42vw, 48px); }
-#training .ongoing { margin: 1.04em 0 1.5em; color: #c3cfde; }
-#training details { border-top: 1px solid #a7c7ed29; }
-#training details:last-child { border-bottom: 1px solid #a7c7ed29; }
-#training details p { padding-bottom: 1.1em; font-size: .94em; color: #c2d0e3; }
-#training summary {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  list-style: none;
-  cursor: pointer;
-  padding: .92em 0;
-  color: white;
-  font-weight: 530;
-  letter-spacing: -.02em;
-}
-#training summary::-webkit-details-marker { display:none; }
-#training summary:hover, #training details[open] summary { color: var(--sky); }
-#training small { margin-left: auto; font-size: .82em; color: #a9bed6; font-weight: 430; }
-#training summary::after { content: '+'; color: var(--sky); font-size: 1.35em; line-height: 1; font-weight: 360; }
-#training details[open] summary::after { content: '−'; }
-#training form button { top: 10px; right: 12px; }
-#training form button:hover { color: white; }
 @media (max-aspect-ratio: 11/10) {
   .study-shade {
     background:
@@ -190,8 +145,8 @@ html:has(#training[open]) { overflow: hidden; }
     text-align: center;
     align-items: center;
   }
-  .study .place, #training .place { font-size: clamp(9px, 1.85vw, 14px); }
-  .study h2 { font-size: min(8.2vw, 5.3vh); }
+  .study .place { font-size: clamp(9px, 1.85vw, 14px); }
+  .study h2, .study[data-step="8"] h2 { font-size: min(8.2vw, 5.3vh); }
   .study .intro { font-size: min(4.08vw, 2.18vh); line-height: 1.4; max-width: 27em; margin-top: 1.65vh; }
   .study-action { font-size: min(3.9vw, 2vh); margin-top: 1vh; }
   #work-map.campus .map-stop { left: 71%; top: 27%; width: 53%; }
@@ -205,22 +160,15 @@ html:has(#training[open]) { overflow: hidden; }
   }
   .campus .map-place { color: #d3ecff; }
   .campus .map-title { max-width: 90%; }
-  .study[data-step="9"] { top: 53%; }
 }
 @media (max-width: 680px) {
   nav > :not(.steps) { display: none; }
-  .steps button { width: 4.15vw; }
   #advance .study-next, #advance .back { max-width: 7em; text-align: left; }
-  #training { font-size: 13.5px; padding: 32px 22px 24px; }
-  #training .place { justify-content: flex-start; font-size: 9px; gap: 7px; letter-spacing: .13em; }
-  #training .place::after { display:none; }
-  #training .place::before { width: 1.6em; }
-  #training summary { gap: 9px; }
   #experience article:has(.thesis) { padding: 22px; }
   #experience article:has(.thesis) h2 { font-size: min(7.7vw,34px); }
 }
 @media (max-height: 530px) and (min-aspect-ratio: 11/10) {
-  .study h2 { font-size: 7vh; }
+  .study h2, .study[data-step="8"] h2 { font-size: 7vh; }
   .study .intro, .study-action { font-size: min(3.4vh, 14px); }
   .study-action { margin-top: 1vh; }
   .campus .map-place { font-size: 8px; }

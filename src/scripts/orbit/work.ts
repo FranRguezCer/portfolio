@@ -15,32 +15,68 @@ export function initWork(wake: () => void) {
     button: element.querySelector('button')!,
     thumb: element.querySelector('canvas')!,
   }));
+  const laptop = document.querySelector<HTMLCanvasElement>('.notebook canvas')!;
+  const iss = document.querySelector<HTMLCanvasElement>('#iss canvas')!;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const previews = [...pins.map(pin => pin.thumb), laptop, iss];
+  const angles = previews.map(() => 0);
+  const phases = previews.map(() => 0);
   let selected = 0;
-  let angle = 0;
   let started = false;
   let models: Awaited<ReturnType<typeof import('./models').createModels>> | undefined;
   let pending = 0;
 
+  let last = 0;
+  let dragging: HTMLCanvasElement | null = null;
+  let resume = 0;
+  let dirty = true;
+
   function redraw() {
-    if (!models || !modal.open || pending) return;
-    pending = requestAnimationFrame(() => {
-      pending = 0;
-      if (!modal.open) return;
-      models!.draw(selected, canvas, angle);
-      tools.hidden = false;
-      figure.classList.add('ready');
-    });
+    dirty = true;
+    if (models && !pending && !document.hidden) pending = requestAnimationFrame(paint);
   }
+  function paint(now: number) {
+    pending = 0;
+    if (document.hidden || !models || document.querySelector('dialog[open]:not(#experience)')) return;
+    const elapsed = Math.min(now - last, 80);
+    if (!dirty && elapsed < 1000 / 30) {
+      pending = requestAnimationFrame(paint);
+      return;
+    }
+    let active = false;
+    for (let i=0; i<previews.length; i++) {
+      if (modal.open && i !== selected) continue;
+      const target = modal.open ? canvas : previews[i];
+      if (!target.offsetWidth) continue;
+      const station = target === iss;
+      if (!reduced.matches && !station && !dragging && now > resume) {
+        phases[i] += elapsed * .00017;
+        // Keep the laptop screens facing the reader during the automatic turn.
+        angles[i] += i < 3 ? elapsed * .00017 :
+          .42 * (Math.sin(phases[i]) - Math.sin(phases[i] - elapsed * .00017));
+      }
+      if (!station) active = true;
+      if (dirty || !station) {
+        models.draw(i,target,angles[i],!modal.open && i < pins.length);
+        (modal.open ? figure : target.parentElement!).classList.add('ready');
+        if (modal.open) tools.hidden = false;
+      }
+    }
+    dirty = false;
+    last = now;
+    if (active && !reduced.matches && !dragging) pending = requestAnimationFrame(paint);
+  }
+  document.addEventListener('visibilitychange',redraw);
+  document.querySelectorAll('dialog').forEach(dialog => dialog.addEventListener('close',redraw));
+  reduced.addEventListener('change',redraw);
+  const observer = new ResizeObserver(redraw);
+  for (const target of [...previews,canvas]) observer.observe(target);
 
   async function load() {
     started = true;
     try {
       const { createModels } = await import('./models');
       models = await createModels();
-      pins.forEach(({ thumb }, i) => {
-        models!.draw(i, thumb, 0, true);
-        thumb.parentElement!.classList.add('ready');
-      });
       redraw();
     } catch (error) {
       // Static vector icons and the complete stories remain available without WebGL.
@@ -55,7 +91,6 @@ export function initWork(wake: () => void) {
     });
     function open() {
       selected = index;
-      angle = 0;
       articles.forEach((article, i) => article.hidden = i !== index);
       modal.setAttribute('aria-labelledby', articles[index].id + '-title');
       figure.querySelector('use')!.setAttribute('href', button.querySelector('use')!.getAttribute('href')!);
@@ -78,36 +113,57 @@ export function initWork(wake: () => void) {
   });
 
   // One finger turns the model horizontally. Vertical swipes still scroll the story.
-  let startX = 0, startAngle = 0;
-  canvas.addEventListener('pointerdown', event => {
-    if (!event.isPrimary || event.button !== 0 || !models) return;
-    startX = event.clientX;
-    startAngle = angle;
-    canvas.setPointerCapture(event.pointerId);
-  });
-  canvas.addEventListener('pointermove', event => {
-    if (!canvas.hasPointerCapture(event.pointerId)) return;
-    angle = startAngle + (event.clientX - startX) / canvas.clientWidth * Math.PI * 2;
-    redraw();
-  });
-  function turn(direction: number) {
-    angle += direction * Math.PI / 6;
+  function draggable(target: HTMLCanvasElement, index?: number) {
+    let startX = 0, startAngle = 0, moved = false;
+    target.addEventListener('pointerdown', event => {
+      if (!event.isPrimary || event.button !== 0 || !models) return;
+      dragging = target;
+      moved = false;
+      startX = event.clientX;
+      startAngle = angles[index ?? selected];
+      target.setPointerCapture(event.pointerId);
+    });
+    target.addEventListener('pointermove', event => {
+      if (!target.hasPointerCapture(event.pointerId)) return;
+      const dx = event.clientX - startX;
+      if (!moved && Math.abs(dx) < 5) return;
+      moved = true;
+      angles[index ?? selected] = startAngle + dx / target.clientWidth * Math.PI * 2;
+      redraw();
+    });
+    target.addEventListener('lostpointercapture', () => {
+      dragging = null;
+      resume = performance.now() + 1800;
+      redraw();
+    });
+    target.addEventListener('click', event => {
+      if (moved) { event.stopPropagation(); event.preventDefault(); }
+    });
+  }
+  draggable(canvas);
+  pins.forEach((pin,i) => draggable(pin.thumb,i));
+  draggable(laptop,pins.length);
+  function turn(direction: number, index = selected) {
+    angles[index] += direction * Math.PI / 6;
+    resume = performance.now() + 1800;
     redraw();
   }
   tools.querySelectorAll('button').forEach(button => {
     button.addEventListener('click', () => turn(Number(button.dataset.turn)));
   });
-  modal.addEventListener('keydown', event => {
-    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-      event.preventDefault();
-      turn(event.key === 'ArrowLeft' ? -1 : 1);
-    }
-  });
-  new ResizeObserver(redraw).observe(canvas);
+  function arrows(event: KeyboardEvent, index: number) {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    turn(event.key === 'ArrowLeft' ? -1 : 1,index);
+  }
+  modal.addEventListener('keydown', event => arrows(event,selected));
+  pins.forEach(({button},i) => button.addEventListener('keydown',event => arrows(event,i)));
+  laptop.addEventListener('keydown', event => arrows(event,pins.length));
 
   function update(frame: Frame) {
     const { width, height, progress } = frame;
     if (!started && progress > 2.85) void load();
+    if (!pending) redraw();
     const stage = Math.round(progress);
     map.hidden = !pins.some(pin => pin.stage === stage);
     if (map.hidden) return;
@@ -126,7 +182,7 @@ export function initWork(wake: () => void) {
       const anchor = thumb.parentElement!;
       const dx = button.offsetLeft + anchor.offsetWidth * ((narrow && stage === 4) || !i ? .43 : -.43);
       const dy = button.offsetTop - button.offsetHeight / 2 + anchor.offsetHeight * .56;
-      const elbow = narrow && stage === 4 ? (i ? .91 : .52) * width : (px + dx) * .5;
+      const elbow = narrow && stage === 4 ? (i ? .91 : .462) * width : (px + dx) * .5;
       mark.setAttribute('transform', 'translate(' + px + ' ' + py + ')');
       const bendY = narrow && stage === 4 ? py + (i ? .07 : -.07) * height : dy;
       line.setAttribute('d', `M${px} ${py} L${elbow} ${bendY} V${dy} H${dx}`);
