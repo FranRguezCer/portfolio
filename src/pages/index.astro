@@ -1,5 +1,6 @@
 ---
 import '../styles/orbit.css';
+import IslandWork from '../components/IslandWork.astro';
 
 const base = import.meta.env.BASE_URL;
 const stops = [
@@ -7,6 +8,7 @@ const stops = [
   { es: 'España', en: 'Spain' },
   { es: 'Islas Canarias', en: 'Canary Islands' },
   { es: 'La Palma', en: 'La Palma' },
+  { es: 'Mi experiencia', en: 'My experience' },
 ];
 ---
 <!doctype html>
@@ -47,7 +49,7 @@ const stops = [
         </header>
 
         <div class="story" aria-live="polite">
-          {stops.map((stop, i) => (
+          {stops.slice(0, -1).map((stop, i) => (
             <section class:list={['chapter', 'chapter-' + i]} aria-hidden={i !== 0 ? 'true' : 'false'}>
               <p class="place"><span data-en={stop.en} data-es={stop.es}>{stop.es}</span></p>
               {i === 0 && <>
@@ -87,11 +89,13 @@ const stops = [
           </div>
         </aside>
 
+        <IslandWork />
         <div class="controls">
           <button id="advance" type="button">
             <span class="arrow"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3.5v16m-6.5-6.4 6.5 6.5 6.5-6.5"/></svg></span>
             <span class="go" data-es="Haz scroll para explorar" data-en="Scroll to explore">Haz scroll para explorar</span>
             <span class="swipe" data-es="Desliza" data-en="Swipe up">Desliza</span>
+            <span class="explore" data-es="Explorar mi experiencia" data-en="Explore my experience">Explorar mi experiencia</span>
             <span class="back" data-es="Volver al inicio" data-en="Back to the start">Volver al inicio</span>
           </button>
           <nav aria-label="Etapas del viaje" data-aria-es="Etapas del viaje" data-aria-en="Journey stops">
@@ -99,7 +103,7 @@ const stops = [
             <div class="steps">
               {stops.map((stop,i) => <button type="button" aria-label={stop.es} data-aria-es={stop.es} data-aria-en={stop.en} aria-current={i === 0 ? 'step' : undefined}><span></span></button>)}
             </div>
-            <span aria-hidden="true">04</span>
+            <span aria-hidden="true">{String(stops.length).padStart(2, '0')}</span>
           </nav>
           <button class="info" type="button" aria-label="Créditos" data-aria-es="Créditos" data-aria-en="Credits" aria-haspopup="dialog">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path stroke-linecap="round" d="M12 11v5m0-9v.4"/></svg>
@@ -117,6 +121,7 @@ const stops = [
         <li><span data-es="Elaborado a partir del servicio WMS PNOA-MA del" data-en="Derived from the PNOA-MA WMS service of">Elaborado a partir del servicio WMS PNOA-MA del</span> <a href="https://www.ign.es/">IGN</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</li>
         <li><a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Mapzen Terrain Tiles</a> · AWS Open Data, 2026. EU-DEM (Copernicus, European Union), SRTM &amp; GMTED2010 (USGS), ETOPO1 (NOAA).</li>
         <li><a href="https://open-meteo.com/">Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</li>
+        <li><span data-es="Ubicación de los hitos" data-en="Landmark locations">Ubicación de los hitos</span> · <a href="https://www.gtc.iac.es/gtc/gtc_es.php">GTC</a> · <a href="https://www.openstreetmap.org/node/12921736753">© OpenStreetMap contributors</a>.</li>
       </ul>
     </dialog>
     <script>

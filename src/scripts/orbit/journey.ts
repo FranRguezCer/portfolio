@@ -1,6 +1,7 @@
 import { initLocal } from './local';
 import { followScroll, scrollTarget } from './motion';
-import { framing, smooth, sunlight, type Frame } from './view';
+import { finalStage, framing, smooth, sunlight, type Frame } from './view';
+import { initWork } from './work';
 
 const viewport = document.querySelector<HTMLElement>('.viewport')!;
 const canvas = document.querySelector<HTMLCanvasElement>('#earth')!;
@@ -12,7 +13,8 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const chapters = Array.from(document.querySelectorAll<HTMLElement>('.chapter'));
 const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('.steps button'));
 const advance = document.querySelector<HTMLButtonElement>('#advance')!;
-const dialog = document.querySelector('dialog')!;
+const dialog = document.querySelector<HTMLDialogElement>('dialog[aria-labelledby="credits"]')!;
+const work = initWork(wake);
 const local = document.querySelector<HTMLElement>('#local')!;
 const { showLocal, getSunTimes } = initLocal();
 const preview = new URLSearchParams(location.search).get('luz');
@@ -87,7 +89,7 @@ function render(time: number) {
   animation = 0;
   const reduced = reduceMotion.matches;
   const target = scrollTarget(window.scrollY / distance);
-  if (destination !== undefined && Math.abs(target - destination) * distance > 3) destination = undefined;
+  if (destination !== undefined && Math.abs(target - destination) * distance > finalStage) destination = undefined;
   const elapsed = Math.min(32, time - lastFrame);
   lastFrame = time;
   progress = reduced ? Math.round(target) : followScroll(progress, target, elapsed, destination !== undefined);
@@ -103,7 +105,7 @@ function render(time: number) {
   }
   const fading = !contextLost && draw?.(frame, time, reduced, sun);
   if ((!reduced && progress !== target) || fading) wake();
-  else if (!document.hidden) idle = window.setTimeout(wake, reduced || !draw || contextLost ? 5_000 : 60);
+  else if (!document.hidden && !work.open()) idle = window.setTimeout(wake, reduced || !draw || contextLost ? 5_000 : 60);
 }
 
 function updateStory(frame: Frame, reduced: boolean) {
@@ -113,16 +115,19 @@ function updateStory(frame: Frame, reduced: boolean) {
     active = stage;
     chapters.forEach((element, i) => {
       element.setAttribute('aria-hidden', String(i !== stage));
-      if (i === stage) buttons[i].setAttribute('aria-current', 'step');
-      else buttons[i].removeAttribute('aria-current');
+    });
+    buttons.forEach((button, i) => {
+      if (i === stage) button.setAttribute('aria-current', 'step');
+      else button.removeAttribute('aria-current');
     });
     document.querySelector('#step')!.textContent = '0' + (stage + 1);
-    advance.classList.toggle('end', stage === 3);
+    advance.classList.toggle('island', stage === 3);
+    advance.classList.toggle('end', stage === finalStage);
     showLocal(stage);
   }
   chapters.forEach((element, i) => {
     const delta = i - progress;
-    const alpha = 1 - smooth(.26, .5, Math.abs(delta));
+    const alpha = 1 - smooth(i === 3 && delta < 0 ? .08 : .26, .5, Math.abs(delta));
     element.style.setProperty('--reveal', String(alpha));
     const rise = Math.sign(delta) * smooth(.05, .55, Math.abs(delta)) * 24;
     element.style.setProperty('--rise', reduced ? '0px' : rise + 'px');
@@ -135,10 +140,11 @@ function updateStory(frame: Frame, reduced: boolean) {
     air.style.setProperty('--halo', frame.radius * 1.4 + 'px');
     stars.style.transform = 'scale(' + (1 + progress * .12) + ')';
   }
-  shade.style.setProperty('--map', String(smooth(.22, .83, progress)));
+  shade.style.setProperty('--map', String(smooth(.22, .83, progress) * (1 - smooth(3.12, 3.64, progress))));
   shade.style.setProperty('--veil', 100 * (1 - smooth(2.07, 2.59, progress)) + '%');
-  shade.style.setProperty('--east', 100 * smooth(2.23, 2.78, progress) + '%');
-  if (!draw || contextLost) showFallback(framing(stage, width, height), stage);
+  shade.style.setProperty('--east', 100 * smooth(2.23, 2.78, progress) * (1 - smooth(3.12,3.55,progress)) + '%');
+  work.update(frame);
+  if (!draw || contextLost) showFallback(progress >= 3 ? frame : framing(stage, width, height), Math.min(3,stage));
 }
 
 function resize() {
@@ -153,7 +159,7 @@ function resize() {
 function go(stage: number) {
   destination = stage;
   // The camera handles easing, so avoid a second browser scroll animation.
-  window.scrollTo({ top: distance * stage / 3, behavior: 'instant' });
+  window.scrollTo({ top: distance * stage / finalStage, behavior: 'instant' });
   wake();
 }
 
@@ -166,16 +172,19 @@ function syncButtons() {
 document.addEventListener('pp:lang', syncButtons);
 syncButtons();
 buttons.forEach((el, i) => el.addEventListener('click', () => go(i)));
-advance.addEventListener('click', () => go((active + 1) % 4));
+advance.addEventListener('click', () => go((active + 1) % buttons.length));
 document.querySelector('#restart')!.addEventListener('click', () => go(0));
 document.querySelector('.info')!.addEventListener('click', () => dialog.showModal());
 dialog.addEventListener('click', e => {
   if (e.target === dialog && !dialog.matches(':hover')) dialog.close();
 });
 window.addEventListener('scroll', wake, { passive: true });
+window.addEventListener('hashchange', () => {
+  if (location.hash === '#experiencia') go(finalStage);
+});
 window.addEventListener('keydown', event => {
-  if (!dialog.open && (event.key === 'Home' || event.key === 'End')) {
-    destination = event.key === 'Home' ? 0 : 3;
+  if (!dialog.open && !work.open() && (event.key === 'Home' || event.key === 'End')) {
+    destination = event.key === 'Home' ? 0 : finalStage;
   }
 });
 window.addEventListener('resize', resize);
@@ -188,6 +197,7 @@ canvas.addEventListener('webglcontextrestored', () => {
   wake();
 });
 resize();
+if (location.hash === '#experiencia') go(finalStage);
 let progress = scrollTarget(window.scrollY / distance);
 if (canvas.getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'high-performance' })) {
   import('./earth')

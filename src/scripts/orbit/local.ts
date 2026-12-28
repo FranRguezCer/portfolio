@@ -125,7 +125,7 @@ export function initLocal() {
   window.setInterval(tick, 10_000);
   void refresh();
   function showLocal(stage: number) {
-    panel.hidden = stage < 2;
+    panel.hidden = stage !== 2 && stage !== 3;
     panel.classList.toggle('arrived', stage === 3);
     weather.hidden = stage !== 3;
     if (!panel.hidden) tick();

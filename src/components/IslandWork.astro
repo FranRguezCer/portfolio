@@ -1,0 +1,106 @@
+---
+import '../styles/island-work.css';
+
+const places = [
+  {
+    id: 'gtc', lat: 28.75667, lon: -17.89194,
+    location: 'Roque de los Muchachos', name: 'GRANTECAN',
+    role: 'Data & AI Engineer', dates: { es: 'Jul 2025 – Jul 2026', en: 'Jul 2025 – Jul 2026' },
+    story: [
+      {
+        es: '¿Y si pudieras preguntarle al telescopio cómo fue la noche? En el Gran Telescopio Canarias participé en un piloto que permitía consultar por voz parte de su telemetría y ver la respuesta en una gráfica dentro de su gemelo digital.',
+        en: 'What if you could ask a telescope how the night went? At Gran Telescopio Canarias, I worked on a pilot that let staff ask about selected telemetry data by voice and see the answers as charts in the telescope’s digital twin.',
+      },
+      {
+        es: 'Para que esas gráficas tuvieran sentido, preparé los datos con PySpark y ayudé a recuperar parte del histórico que faltaba. También desarrollé la aplicación con la que Ciencia y Operaciones revisaban el tiempo de observación perdido por incidencias o mal tiempo.',
+        en: 'Behind those charts, I prepared the data with PySpark and helped fill gaps in the historical record. I also built the app that the Science and Operations teams used to review observing time lost to technical issues or bad weather.',
+      },
+      {
+        es: 'Con el equipo de Administración, lideré el desarrollo de un asistente de IA que redujo aproximadamente a la mitad el trabajo manual de redactar licitaciones. La decisión final seguía en manos del equipo.',
+        en: 'Working with the administration team, I led the development of an AI assistant that roughly halved the manual work of drafting tender documents. The team kept the final say.',
+      },
+    ],
+    links: [{ name: 'Gran Telescopio Canarias', url: 'https://www.gtc.iac.es/' }],
+  },
+  {
+    id: 'cabildo', lat: 28.68146, lon: -17.76569,
+    location: 'Santa Cruz de La Palma', name: 'Cabildo de La Palma',
+    role: 'Data Scientist', dates: { es: 'Ene 2024 – Ene 2025', en: 'Jan 2024 – Jan 2025' },
+    story: [
+      {
+        es: '¿Qué relación había entre las mareas y el CO₂ volcánico en Puerto Naos? En el Cabildo analicé las mediciones con Python y R y encontré una correlación que ayudó a revisar el protocolo de habitabilidad tras la erupción.',
+        en: 'How did volcanic CO₂ levels in Puerto Naos vary with the tides? At the island council, I analysed the readings with Python and R. The correlation I found helped inform a review of the criteria for returning home after the eruption.',
+      },
+      {
+        es: 'Creé un mapa de Puerto Naos para que Emergencias pudiera seguir los niveles de gas calle a calle. También automaticé los informes semanales y ahorré al equipo unas 12 horas al mes.',
+        en: 'I built a map of Puerto Naos so the emergency team could track gas levels street by street. I also automated weekly reports, saving the team about 12 hours a month.',
+      },
+      {
+        es: 'Recuperé más de tres millones de registros para que Meteo La Palma pudiera mostrar datos desde 2016. Para La Palma Smart Island preparé un prototipo en PostgreSQL para organizar la información que se guardaba en hojas de cálculo.',
+        en: 'I restored over three million weather records for Meteo La Palma, extending its archive back to 2016. For La Palma Smart Island, I built a PostgreSQL prototype to show how the team could organise data stored in spreadsheets.',
+      },
+    ],
+    links: [
+      { name: 'Cabildo de La Palma', url: 'https://www.cabildodelapalma.es/es' },
+      { name: 'La Palma Smart Island', url: 'https://www.lapalmasmartisland.es/' },
+    ],
+  },
+];
+---
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
+  <symbol id="dome" viewBox="0 0 64 64">
+    <path d="M12 52h40M16 52V32a16 16 0 1 1 32 0v20M14 37h36M14 42h36M25 37c0-11 0-17 5-21m8 21c0-11 0-17-5-21M35 32l-7-7m0 7 6-7M47 6v8m-4-4h8"/>
+  </symbol>
+  <symbol id="palace" viewBox="0 0 64 64">
+    <path d="M8 54h48M12 54V24h15v-9h5v-4h19v43M10 44h44M17 29v4m5-4v4m-5 3v4m5-4v4m10-26v30m6-27v6m6-6v6m-6 3v6m6-6v6m-6 3v6m6-6v6M20 44v10m9-10v10m12-10v10"/>
+  </symbol>
+  <symbol id="external" viewBox="0 0 16 16"><path d="M3 13 13 3M4 3h9v9"/></symbol>
+</svg>
+<div id="work-map" hidden inert role="group" aria-label="Mi experiencia" data-aria-es="Mi experiencia" data-aria-en="My experience">
+  {places.map((place,i) => (
+    <div class="landmark" data-lat={place.lat} data-lon={place.lon}>
+      <svg class="leader" aria-hidden="true">
+        <path/>
+        <g><circle r="12"/><circle r="4"/><circle r="22" fill="transparent"/></g>
+      </svg>
+      <button class="map-stop" type="button" aria-haspopup="dialog" aria-controls="experience">
+        <span class="miniature" aria-hidden="true">
+          <svg class="drawing"><use href={i ? '#palace' : '#dome'}/></svg>
+          <canvas width="540" height="440"></canvas>
+        </span>
+        <span class="map-place">{place.location}</span>
+        <span class="map-title">{place.name}<span class="open-plus" aria-hidden="true">+</span></span>
+      </button>
+    </div>
+  ))}
+</div>
+<dialog id="experience">
+  <button class="dismiss" autofocus type="button" aria-label="Cerrar" data-aria-es="Cerrar" data-aria-en="Close">
+    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M4 16 16 4"/></svg>
+  </button>
+  <div class="experience-grid">
+    <figure class="model-view">
+      <div class="model-stage">
+        <canvas aria-hidden="true"></canvas>
+        <svg class="drawing" aria-hidden="true"><use href="#dome"/></svg>
+      </div>
+      <figcaption class="rotate-tools" hidden>
+        <button type="button" data-turn="-1" aria-label="Girar a la izquierda" data-aria-es="Girar a la izquierda" data-aria-en="Rotate left"><svg viewBox="0 0 20 20"><path d="M13 4l-6 6 6 6"/></svg></button>
+        <span data-es="Arrastra para girar" data-en="Drag to rotate">Arrastra para girar</span>
+        <button type="button" data-turn="1" aria-label="Girar a la derecha" data-aria-es="Girar a la derecha" data-aria-en="Rotate right"><svg viewBox="0 0 20 20"><path d="M7 4l6 6-6 6"/></svg></button>
+      </figcaption>
+    </figure>
+    {places.map(place => (
+      <article id={place.id} hidden>
+        <p class="map-place">{place.location}</p>
+        <h2 id={place.id + '-title'}>{place.name}<em>.</em></h2>
+        <p class="position">{place.role}<span data-es={place.dates.es} data-en={place.dates.en}>{place.dates.es}</span></p>
+        {place.story.map(p => <p data-es={p.es} data-en={p.en}>{p.es}</p>)}
+        <footer>
+          {place.links.map(link => <a href={link.url} target="_blank" rel="noopener noreferrer">{link.name}<svg viewBox="0 0 16 16" aria-hidden="true"><use href="#external"/></svg></a>)}
+        </footer>
+        <button type="button" class="back-map" data-es="Volver al mapa" data-en="Back to the map">Volver al mapa</button>
+      </article>
+    ))}
+  </div>
+</dialog>

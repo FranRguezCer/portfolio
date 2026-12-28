@@ -1,5 +1,7 @@
+import { finalStage } from './view';
+
 export function scrollTarget(fraction: number) {
-  return Math.max(0, Math.min(1, fraction)) * 3;
+  return Math.max(0, Math.min(1, fraction)) * finalStage;
 }
 
 // Ease wheel and touch input continuously. Only deliberate jumps via the
