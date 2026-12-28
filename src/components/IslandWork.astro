@@ -116,7 +116,7 @@ const places: Place[] = [
 </svg>
 <div id="work-map" hidden inert role="group" aria-label="Lugares interactivos" data-aria-es="Lugares interactivos" data-aria-en="Interactive places">
   <div class="work-heading">
-    <h2><span data-es="De la costa a las estrellas" data-en="From the coast to the stars">De la costa a las estrellas</span><em>.</em></h2>
+    <h2 data-es="De la costa a las estrellas" data-en="From the coast to the stars">De la costa a las estrellas</h2>
   </div>
   {places.map(place => (
     <div class="landmark" data-stage={place.stage} data-lat={place.lat} data-lon={place.lon}>
@@ -155,7 +155,7 @@ const places: Place[] = [
     {places.map(place => (
       <article id={place.id} hidden>
         <p class="map-place" data-es={place.location} data-en={place.locationEn ?? place.location}>{place.location}</p>
-        <h2 id={place.id + '-title'}>{place.name}<em>.</em></h2>
+        <h2 id={place.id + '-title'}>{place.name}</h2>
         <p class="position"><b data-es={place.role} data-en={place.roleEn ?? place.role}>{place.role}</b><span data-es={place.dates.es} data-en={place.dates.en}>{place.dates.es}</span></p>
         {place.story.map(p => <p data-es={p.es} data-en={p.en}>{p.es}</p>)}
         {place.project && <section class="thesis">

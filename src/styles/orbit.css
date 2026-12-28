@@ -31,6 +31,10 @@ button {
   -webkit-tap-highlight-color: transparent;
 }
 button:focus-visible, a:focus-visible { outline: 2px solid var(--sky); outline-offset: 4px; }
+@media (any-pointer: fine) {
+  :root, dialog { cursor: url('/orbit/cursor.svg') 2 2, auto; }
+  button:enabled, a[href], .viewport .leader g { cursor: url('/orbit/cursor-link.svg') 2 2, pointer; }
+}
 #journey { height: calc(var(--stops) * 100vh); height: calc(var(--stops) * 100svh); }
 .viewport {
   position: fixed;
@@ -119,7 +123,6 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--sky); outline-o
   margin-left: -.055em;
 }
 .chapter h2 { font-size: min(4.65vw, 9.5vh); line-height: 1.09; text-wrap: balance; }
-em { color: var(--sky); font-style: normal; }
 .intro, #broadcast, .subtitle {
   color: #c1c8d3;
   font-size: clamp(18px, 1.65vw, 34px);
@@ -165,7 +168,7 @@ em { color: var(--sky); font-style: normal; }
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.intro-story { display: block; margin-top: .42em; text-wrap: balance; }
+.intro-story { display: block; margin-top: .42em; text-wrap: balance; font-weight: 680; color: #f9fbff; }
 .chapter-2 { top: 38%; width: 33%; }
 .chapter-3 {
   top: auto;

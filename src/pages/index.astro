@@ -63,7 +63,7 @@ const stops = [
           {stops.slice(0, 4).map((_, i) => (
             <section class:list={['chapter', 'chapter-' + i]} inert={i !== 0}>
               {i === 0 && <>
-                <h1><span data-es="Hola" data-en="Hello">Hola</span><em>.</em></h1>
+                <h1 data-es="Hola" data-en="Hello">Hola</h1>
                 <p class="intro">
                   <span data-es="Si buscas mi CV, pulsa" data-en="You can view my CV">Si buscas mi CV, pulsa</span>{' '}
                   <button class="intro-cv" type="button" aria-haspopup="dialog" aria-controls="resume"
@@ -71,19 +71,19 @@ const stops = [
                     <span data-es="aquí" data-en="here">aquí</span>
                     <svg viewBox="0 0 16 16" aria-hidden="true"><use href="#external"/></svg>
                   </button>
-                  <span class="intro-story" data-es="Si quieres conocerme, sigue bajando y te lo resumo." data-en="For the short version of my story, keep scrolling.">Si quieres conocerme, sigue bajando y te lo resumo.</span>
+                  <strong class="intro-story" data-es="Si quieres conocerme sigue bajando" data-en="Keep scrolling to get to know me">Si quieres conocerme sigue bajando</strong>
                 </p>
               </>}
-              {i === 1 && <h2 data-es="Prometo ser breve, sólo un poco más." data-en="I promise to keep it brief. Just a little further.">Prometo ser breve, sólo un poco más.</h2>}
+              {i === 1 && <h2 data-es="Si te lo cuento es más entretenido" data-en="It’s more fun if I tell you the story">Si te lo cuento es más entretenido</h2>}
               {i === 2 && <>
-                <h2><span data-es="Ya casi hemos llegado" data-en="We’re almost there">Ya casi hemos llegado</span><em>.</em></h2>
+                <h2 data-es="Ya casi hemos llegado" data-en="We’re almost there">Ya casi hemos llegado</h2>
                 <p id="broadcast">
                   <span id="mainland-time"></span>
-                  <strong data-es="una hora menos en Canarias." data-en="one hour earlier in the Canaries.">una hora menos en Canarias.</strong>
+                  <strong data-es="una hora menos en Canarias" data-en="one hour earlier in the Canaries">una hora menos en Canarias</strong>
                 </p>
               </>}
               {i === 3 && <>
-                <h2><span data-es="Aquí nací y crecí" data-en="I was born and raised here">Aquí nací y crecí</span><em>.</em></h2>
+                <h2 data-es="Aquí nací y crecí" data-en="I was born and raised here">Aquí nací y crecí</h2>
                 <p class="subtitle" data-es="¡Qué suerte vivir aquí!" data-en="I feel lucky to call this place home.">¡Qué suerte vivir aquí!</p>
               </>}
             </section>

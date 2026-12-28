@@ -71,7 +71,7 @@ const courses = [
   </div>
   {chapters.map((chapter, i) => (
     <section class="study" data-step={i + 5} hidden>
-      <h2><span data-es={chapter.title.es} data-en={chapter.title.en}>{chapter.title.es}</span><em>.</em></h2>
+      <h2 data-es={chapter.title.es} data-en={chapter.title.en}>{chapter.title.es}</h2>
       <p class="intro" data-es={chapter.intro.es} data-en={chapter.intro.en}>{chapter.intro.es}</p>
       {chapter.action && (
         <button type="button" class="study-action" data-detail={chapter.action.target} aria-haspopup="dialog">

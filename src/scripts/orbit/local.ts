@@ -24,8 +24,8 @@ function updateClocks() {
   const mainland = mainlandClock.format(now);
   const broadcast = document.querySelector('#mainland-time')!;
   const message = spanish()
-    ? (mainland.startsWith('01:') ? 'Es la ' : 'Son las ') + mainland + ' en la Península, '
-    : mainland + ' in mainland Spain, ';
+    ? (mainland.startsWith('01:') ? 'Es la ' : 'Son las ') + mainland + ', '
+    : 'It’s ' + mainland + ', ';
   if (broadcast.textContent !== message) broadcast.textContent = message;
 }
 
