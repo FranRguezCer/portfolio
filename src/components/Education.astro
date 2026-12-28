@@ -4,37 +4,26 @@ import '../styles/lab.css';
 
 const chapters = [
   {
-    label: { es: 'Formación académica', en: 'Education' },
     title: { es: 'Siempre quise saber por qué', en: 'I always wanted to know why' },
     intro: { es: 'Esa curiosidad me llevó a estudiar ciencias. Para entender un poco mejor cómo funciona el universo, crucé el mar hasta Tenerife.', en: 'That curiosity drew me to science. To understand a little more about how the universe works, I crossed the water to Tenerife.' },
   },
   {
-    label: { es: 'La Laguna · Promoción de 2021', en: 'La Laguna · Class of 2021' },
     title: { es: 'Grado en Física', en: 'BSc in Physics' },
-    intro: { es: 'En la Universidad de La Laguna descubrí Python. Empecé con pequeños scripts y acabé usándolo para estudiar cómo captamos la luz de las estrellas.', en: 'I discovered Python at the University of La Laguna. I started with small scripts and ended up using it to study how we capture starlight.' },
+    intro: { es: 'En la Universidad de La Laguna descubrí Python. Empecé con pequeños scripts y acabé usándolo para estudiar cómo captamos la luz de las estrellas. Me gradué en 2021.', en: 'I discovered Python at the University of La Laguna. I started with small scripts and ended up using it to study how we capture starlight. I graduated in 2021.' },
     action: { es: 'Más sobre el grado', en: 'About my degree', target: 'physics' },
   },
   {
-    label: { es: 'La Palma · Barcelona', en: 'La Palma · Barcelona' },
     title: { es: 'Esta vez viajé desde casa', en: 'This time I travelled from home' },
     intro: { es: 'Seguí experimentando con Python. Quería combinar lo que había aprendido en Física con el desarrollo de software, así que me matriculé en un máster online en la UOC.', en: 'I kept experimenting with Python. I wanted to bring physics and software development together, so I enrolled in an online master’s degree at the UOC.' },
   },
   {
-    label: { es: 'UOC · Promoción de 2025', en: 'UOC · Class of 2025' },
     title: { es: 'Máster en Ciencia de Datos y Big Data', en: 'MSc in Data Science and Big Data' },
-    intro: { es: 'Desde La Palma aprendí a visualizar datos y a construir modelos de aprendizaje automático. Hice mi TFM y terminé el máster mientras trabajaba en el Cabildo.', en: 'From La Palma, I learned to visualise data and build machine learning models. I completed my thesis and the degree while working at the island council.' },
+    intro: { es: 'Desde La Palma aprendí a visualizar datos y a construir modelos de aprendizaje automático. Hice mi TFM y terminé el máster en 2025, mientras trabajaba en el Cabildo.', en: 'From La Palma, I learned to visualise data and build machine learning models. I completed my thesis and graduated in 2025 while working at the island council.' },
     action: { es: 'Más sobre el máster', en: 'About my master’s degree', target: 'data-science' },
   },
   {
-    label: { es: 'Formación complementaria', en: 'Further training' },
     title: { es: 'Sigo aprendiendo', en: 'Still learning' },
-    intro: { es: 'El aprendizaje automático me enganchó en el máster. La llegada de la IA generativa me dio aún más motivos para seguir estudiando.', en: 'My master’s sparked a fascination with machine learning. The rise of generative AI gave me even more reasons to keep learning.' },
-  },
-  {
-    label: { es: 'IA aplicada', en: 'Applied AI' },
-    title: { es: '¿Qué necesita un agente para ser útil?', en: 'What makes an AI agent useful?' },
-    intro: { es: 'Sigo de cerca los avances en IA y sus aplicaciones. Nunca he dejado de experimentar con el desarrollo de software asistido por IA.', en: 'I keep up with advances in AI and their practical applications. I am always experimenting with ways to use AI in software development.' },
-    more: { es: '¿Qué código necesita ver un agente? ¿Cómo compruebo sus cambios? Estas preguntas guían cómo gestiono el contexto y diseño el harness, el conjunto de herramientas y pruebas que me permite integrar agentes en proyectos reales.', en: 'Which parts of the code does an agent need to see? How do I check its changes? Those questions guide how I manage context and build the harness, the tools and tests that let me use agents in real projects.' },
+    intro: { es: 'Para mantenerme al día, leo sobre los últimos avances en IA y sigo formándome con cursos como estos. Lo que más me gusta es probar lo aprendido en mis proyectos.', en: 'I keep up with the latest developments in AI through reading and courses like these. My favourite part is trying out what I learn in my own projects.' },
   },
 ];
 const courses = [
@@ -71,17 +60,19 @@ const courses = [
     <svg class="flight-arc" aria-hidden="true">
       <path class="arc-glow" pathLength="1"></path>
       <path class="arc-line" pathLength="1"></path>
-      <circle class="signal" r="4"/>
+      <path class="packets" pathLength="1"></path>
+      <g class="aircraft">
+        <path d="M18 0Q17-2.5 12-2.5H5L-4-16H-8L-4-2.5L-12-2-16-7H-18L-16 0-18 7H-16L-12 2-4 2.5-8 16H-4L5 2.5H12Q17 2.5 18 0Z"/>
+        <path d="M-12 0H12" stroke="#aad9fb" stroke-width="1"/>
+      </g>
     </svg>
     <span class="origin">La Palma</span>
     <button type="button" class="destination"></button>
   </div>
   {chapters.map((chapter, i) => (
     <section class="study" data-step={i + 5} hidden>
-      <p class="place"><span data-en={chapter.label.en} data-es={chapter.label.es}>{chapter.label.es}</span></p>
-      <h2><span data-es={chapter.title.es} data-en={chapter.title.en}>{chapter.title.es}</span>{!chapter.more && <em>.</em>}</h2>
-      {chapter.intro && <p class="intro" data-es={chapter.intro.es} data-en={chapter.intro.en}>{chapter.intro.es}</p>}
-      {chapter.more && <p class="intro" data-es={chapter.more.es} data-en={chapter.more.en}>{chapter.more.es}</p>}
+      <h2><span data-es={chapter.title.es} data-en={chapter.title.en}>{chapter.title.es}</span><em>.</em></h2>
+      <p class="intro" data-es={chapter.intro.es} data-en={chapter.intro.en}>{chapter.intro.es}</p>
       {chapter.action && (
         <button type="button" class="study-action" data-detail={chapter.action.target} aria-haspopup="dialog">
           <span data-es={chapter.action.es} data-en={chapter.action.en}>{chapter.action.es}</span>

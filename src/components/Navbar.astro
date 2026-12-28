@@ -1,5 +1,6 @@
 ---
 import { STR } from '../data/site';
+import Portrait from './Portrait.astro';
 
 interface Props {
   lang?: 'en' | 'es';
@@ -37,7 +38,7 @@ const initialLang = lang;
   <div class="container">
     <nav class="nav" aria-label="Primary">
       <a href={basePath} class="brand" style="text-decoration: none; color: inherit;">
-        <span class="brand-mark mono">FR</span>
+        <Portrait />
         <span>Francisco Rodríguez</span>
       </a>
 

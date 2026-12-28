@@ -2,14 +2,18 @@ import { station, type SunTimes } from './view';
 
 const canary = 'Atlantic/Canary';
 const madrid = 'Europe/Madrid';
-const pad = (n: number) => String(n).padStart(2, '0');
+const digital = (zone: string) => new Intl.DateTimeFormat('en-GB', {
+  timeZone: zone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+});
+const localClock = digital(canary);
+const mainlandClock = digital(madrid);
 const spanish = () => document.documentElement.lang === 'es';
 
 function updateClocks() {
   const now = new Date();
   const locale = spanish() ? 'es-ES' : 'en-GB';
   const date = now.toLocaleDateString(locale, { timeZone: canary, day: 'numeric', month: 'short', year: 'numeric' });
-  const time = now.toLocaleTimeString(locale, { timeZone: canary, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  const time = localClock.format(now);
   const clock = document.querySelector('time')!;
   clock.dateTime = now.toISOString();
   clock.textContent = date + ' · ' + time;
@@ -17,13 +21,11 @@ function updateClocks() {
   const offset = (Number(time.split(':')[0]) - now.getUTCHours() + 24) % 24;
   document.querySelector('#zone')!.textContent = offset === 0 ? 'WET · UTC+0' : 'WEST · UTC+1';
 
-  const hour = Number(now.toLocaleTimeString('es-ES', { timeZone: madrid, hour: '2-digit', hourCycle: 'h23' }));
-  const timeOfDay = hour < 6 ? 'de la madrugada' : hour < 13 ? 'de la mañana' : hour < 21 ? 'de la tarde' : 'de la noche';
-  const mainland = (hour % 12 || 12) + ':' + pad(now.getUTCMinutes());
+  const mainland = mainlandClock.format(now);
   const broadcast = document.querySelector('#mainland-time')!;
   const message = spanish()
-    ? (hour % 12 === 1 ? 'Es la ' : 'Son las ') + mainland + ' ' + timeOfDay + ', '
-    : mainland + (hour < 12 ? ' am' : ' pm') + ' in mainland Spain, ';
+    ? (mainland.startsWith('01:') ? 'Es la ' : 'Son las ') + mainland + ' en la Península, '
+    : mainland + ' in mainland Spain, ';
   if (broadcast.textContent !== message) broadcast.textContent = message;
 }
 

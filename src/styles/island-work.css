@@ -26,7 +26,6 @@
   line-height: 1.07;
   text-wrap: balance;
 }
-.work-heading .place { margin-bottom: 1.35vh; }
 .campus .work-heading { display: none; }
 .map-years { margin-top: .5em; color: #cee3fc; font-size: clamp(13px,1.04vw,21px); letter-spacing: .05em; }
 .miniature.ready canvas, .notebook.ready canvas { touch-action: pan-y; cursor: grab; }
@@ -103,9 +102,6 @@
 @media (max-aspect-ratio: 11/10) {
   #work-map { background: linear-gradient(#020a18ad, transparent 31% 70%, #020a18ad); }
   .work-heading { left: 52%; top: 15%; width: 46%; }
-  .work-heading .place { font-size: min(2.24vw, 1.45vh); letter-spacing: .12em; gap: .55em; }
-  .work-heading .place::before { width: 1.3em; }
-  .work-heading .place::after { display:none; }
   .work-heading h2 { font-size: min(5.2vw, 3.6vh); }
   .map-stop { width: 49%; left: 26%; top: 23%; }
   .landmark + .landmark .map-stop { width: 53%; left: 72%; top: 76%; }

@@ -3,6 +3,8 @@ import '../styles/orbit.css';
 import IslandWork from '../components/IslandWork.astro';
 import Education from '../components/Education.astro';
 import Finale from '../components/Finale.astro';
+import Favicon from '../components/Favicon.astro';
+import Portrait from '../components/Portrait.astro';
 
 const base = import.meta.env.BASE_URL;
 const stops = [
@@ -16,7 +18,6 @@ const stops = [
   { es: 'Conexión con Barcelona', en: 'Connecting to Barcelona' },
   { es: 'Ciencia de Datos · UOC', en: 'Data Science · UOC' },
   { es: 'Formación complementaria', en: 'Further training' },
-  { es: 'IA aplicada', en: 'Applied AI' },
   { es: 'Contacto', en: 'Contact' },
   { es: 'Despedida y CV', en: 'Farewell and CV' },
 ];
@@ -29,7 +30,7 @@ const stops = [
     <meta name="theme-color" content="#03060d" />
     <title>Francisco Rodríguez · Data & AI Engineer</title>
     <meta name="description" content="Del espacio a la isla de La Palma. Un viaje por la historia de Francisco Rodríguez, Data & AI Engineer." />
-    <link rel="icon" href={base + 'orbit/francisco.svg'} />
+    <Favicon />
     <link rel="preload" as="image" href={base + 'orbit/world.webp'} crossorigin="anonymous" />
   </head>
   <body data-lang="es">
@@ -45,7 +46,7 @@ const stops = [
 
         <header class="masthead">
           <button id="restart" class="signature" type="button" aria-label="Francisco Rodríguez · Inicio" data-aria-es="Francisco Rodríguez · Inicio" data-aria-en="Francisco Rodríguez · Home">
-            <img src={base + 'orbit/francisco.svg'} width="40" height="46" alt="" />
+            <Portrait />
             Francisco Rodríguez
           </button>
           <div class="seg" role="group" aria-label="Idioma" data-aria-es="Idioma" data-aria-en="Language">
@@ -59,9 +60,8 @@ const stops = [
         </header>
 
         <div class="story" aria-live="polite">
-          {stops.slice(0, 4).map((stop, i) => (
+          {stops.slice(0, 4).map((_, i) => (
             <section class:list={['chapter', 'chapter-' + i]} aria-hidden={i !== 0 ? 'true' : 'false'}>
-              <p class="place"><span data-en={stop.en} data-es={stop.es}>{stop.es}</span></p>
               {i === 0 && <>
                 <h1><span data-es="Hola" data-en="Hello">Hola</span><em>.</em></h1>
                 <p class="intro" data-es="Los currículums son todos iguales, pero aquí quiero contarte mi historia." data-en="Résumés tend to look alike. Here, I want to tell you my story.">Los currículums son todos iguales, pero aquí quiero contarte mi historia.</p>

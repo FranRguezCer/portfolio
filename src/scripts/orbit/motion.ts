@@ -14,7 +14,7 @@ export function followScroll(position: number, target: number, elapsed: number, 
   // their peak velocity without adding a hold or changing scroll distance.
   const segment = Math.min(position,target);
   const flight = segment >= 6 && segment < 9;
-  const leg = segment >= 11 ? 1050 : flight ? (segment >= 8 ? 850 : 580) : direct ? 540 : 180;
+  const leg = segment >= finalStage - 1 ? 1050 : flight ? (segment >= 8 ? 850 : 580) : direct ? 540 : 180;
   const step = Math.min(follow, elapsed / leg * Math.max(1, Math.abs(gap)));
   return position + Math.sign(gap) * step;
 }

@@ -55,15 +55,35 @@
 .arc-glow { stroke: #8cd8ff; stroke-width: 5; filter: blur(5px); }
 .arc-line { stroke: #ebfaff; stroke-width: 1.65; stroke-linecap: round; }
 .flight:not(.online) .arc-line { stroke-dasharray: .013 .014; }
-.signal {
+.aircraft {
   fill: #fff;
-  filter: drop-shadow(0 0 6px #89dcff);
-  animation: transmit 3.4s ease-in-out infinite;
+  offset-anchor: 0 0;
+  offset-rotate: auto;
+  filter: drop-shadow(0 2px 3px #011124) drop-shadow(0 0 5px #8cd8ff);
+  animation: cross-islands 5.2s linear infinite;
 }
-@keyframes transmit {
-  from { offset-distance: 0%; }
-  to { offset-distance: 100%; }
+.aircraft path:first-child {
+  stroke: #112e4b;
+  stroke-width: 2.6px;
+  stroke-linejoin: round;
+  paint-order: stroke;
 }
+@keyframes cross-islands {
+  from { offset-distance: 2%; opacity: 0; }
+  10%, 90% { opacity: 1; }
+  to { offset-distance: 98%; opacity: 0; }
+}
+.online .aircraft, .flight:not(.online) .packets { display: none; }
+.online .arc-line { stroke: #82daff94; stroke-width: 1.35; }
+.packets {
+  stroke: #efffff;
+  stroke-width: 3.3;
+  stroke-linecap: round;
+  stroke-dasharray: .008 .011 .008 .011 .032 .18;
+  filter: drop-shadow(0 0 3px #80f5ff) drop-shadow(0 0 6px #379aff);
+  animation: send-data 1.12s linear infinite;
+}
+@keyframes send-data { to { stroke-dashoffset: -.25; } }
 .flight :is(.origin, .destination) {
   position: absolute;
   display: block;
@@ -145,7 +165,7 @@
     text-align: center;
     align-items: center;
   }
-  .study .place { font-size: clamp(9px, 1.85vw, 14px); }
+  .aircraft path { transform: scale(.78); }
   .study h2, .study[data-step="8"] h2 { font-size: min(8.2vw, 5.3vh); }
   .study .intro { font-size: min(4.08vw, 2.18vh); line-height: 1.4; max-width: 27em; margin-top: 1.65vh; }
   .study-action { font-size: min(3.9vw, 2vh); margin-top: 1vh; }
@@ -175,5 +195,5 @@
   .campus .map-title { font-size: 2vw; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .signal { animation: none; offset-distance: 50%; }
+  .aircraft, .packets { animation: none; offset-distance: 50%; }
 }

@@ -1,5 +1,5 @@
 export const mix = (a: number, b: number, t: number) => a + (b - a) * t;
-export const finalStage = 12;
+export const finalStage = 11;
 export const anchieta = { lon: -16.3209, lat: 28.4818 };
 export const uoc = { lon: 2.1946, lat: 41.4066 };
 export function smooth(start: number, end: number, value: number) {
@@ -37,7 +37,6 @@ export function framing(progress: number, width: number, height: number) {
     online,
     { ...uoc, span: radians * (portrait ? .173 : .137), x: portrait ? .30 : .553, y: portrait ? .35 : .50 },
     { lon: -17.846, lat: 28.65, span: radians * (portrait ? Math.max(.74, .36 / aspect) : .52), x: .5, y: .5 },
-    { ...home, x: portrait ? .5 : .72, y: portrait ? .32 : .5 },
     home,
     { lon: -16, lat: 18, span: initialSpan * fraction / closingDiameter, x: .5, y: .54 },
   ];
@@ -63,7 +62,7 @@ export function framing(progress: number, width: number, height: number) {
   return {
     width, height, span, distance, progress,
     // Retrace the globe's light, cloud and texture transitions on departure.
-    zoom: segment === 11 ? 3 * (1 - t) : progress,
+    zoom: segment === finalStage - 1 ? 3 * (1 - t) : progress,
     x: mix(a.x, b.x, pan), y: mix(a.y, b.y, pan),
     lon: mix(a.lon, b.lon, aim), lat: mix(a.lat, b.lat, aim),
     radius: height * Math.sqrt((distance - 1) / (distance + 1)) / span,

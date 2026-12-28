@@ -150,7 +150,7 @@ html:has(#resume[open]) { overflow: hidden; }
 @media (max-aspect-ratio: 11/10) {
   #contact { width: 90%; left: 5%; top: 68%; text-align: center; }
   #contact h2 { font-size: min(8.9vw,5.25vh); }
-  #contact .place, .connect, .connect .mail { justify-content:center; }
+  .connect, .connect .mail { justify-content:center; }
   #contact .intro { margin: 1.55vh auto 0; font-size: min(4.15vw,2.25vh); }
   .connect { margin-top: 1.25vh; row-gap: 0; }
   .connect a { font-size: min(3.9vw,2vh); }

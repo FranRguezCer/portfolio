@@ -62,7 +62,7 @@ function showFallback(frame: Frame, stage: number) {
     { name: 'laguna', west: -16.56, north: 28.64, dx: .52, dy: .32 },
     { name: 'barcelona', west: 1.99, north: 41.52, dx: .41, dy: .24 },
   ];
-  const map = maps[[0,1,2,3,3,2,4,1,5,3,3,3,0][stage]];
+  const map = maps[[0,1,2,3,3,2,4,1,5,3,3,0][stage]];
   const sy = height * Math.PI / (180 * span);
   const sx = sy * Math.cos(lat * Math.PI / 180);
   const globe = stage === 0 || stage === finalStage;
@@ -150,7 +150,7 @@ function updateStory(frame: Frame, reduced: boolean) {
     stars.style.transform = 'scale(' + (1 + frame.zoom * .12) + ')';
   }
   const arrivalShade = smooth(.22,.83,progress) * (1 - smooth(3.12,3.64,progress));
-  const contactShade = smooth(10.2,10.87,progress) * (1 - smooth(11.12,11.65,progress));
+  const contactShade = smooth(9.2,9.87,progress) * (1 - smooth(10.12,10.65,progress));
   shade.style.setProperty('--map', String(arrivalShade + contactShade));
   shade.style.setProperty('--veil', 100 * (1 - smooth(2.07, 2.59, progress)) + '%');
   const east = smooth(2.23, 2.78, progress) * (1 - smooth(3.12,3.55,progress));
@@ -204,7 +204,7 @@ dialog.addEventListener('click', e => {
 });
 window.addEventListener('scroll', wake, { passive: true });
 const routes = new Map([['#experiencia',4], ['#formacion',5], ['#ull',6], ['#uoc',8],
-  ['#cursos',9], ['#ia',10], ['#contacto',11], ['#cv',finalStage]]);
+  ['#cursos',9], ['#contacto',10], ['#cv',finalStage]]);
 function visitHash() {
   const step = routes.get(location.hash);
   if (step !== undefined) go(step);
