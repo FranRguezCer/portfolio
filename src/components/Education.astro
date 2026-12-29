@@ -4,8 +4,8 @@ import '../styles/lab.css';
 
 const chapters = [
   {
-    title: { es: 'Siempre quise saber por qué', en: 'I’ve always been curious' },
-    intro: { es: 'Esa curiosidad me llevó a estudiar ciencias. Para entender un poco mejor cómo funciona el universo, crucé el mar hasta Tenerife.', en: 'How does the universe work? That question took me from La Palma to the neighbouring island of Tenerife, where I studied physics.' },
+    title: { es: 'De La Palma a Tenerife', en: 'From La Palma to Tenerife' },
+    intro: { es: 'Para entender un poco mejor cómo funciona el universo, crucé el mar y me fui a estudiar Física a La Laguna.', en: 'I wanted to understand a little more about how the universe works. So I crossed the water to study physics in La Laguna.' },
   },
   {
     title: { es: 'Grado en Física', en: 'BSc in Physics' },
@@ -13,19 +13,19 @@ const chapters = [
     action: { es: 'Más sobre el grado', en: 'More about my degree', target: 'physics' },
   },
   {
-    title: { es: 'Mi siguiente etapa fue digital', en: 'My next chapter was online' },
-    intro: { es: 'Seguí experimentando con Python. Quería combinar lo que había aprendido en Física con el desarrollo de software, así que me matriculé en un máster online en la UOC.', en: 'The more I experimented with Python, the more I wanted to combine physics with software development. So I enrolled in an online master’s programme at the UOC.' },
+    title: { es: 'Barcelona, a distancia', en: 'Studying in Barcelona from home' },
+    intro: { es: 'Seguí programando después del grado. Quería combinar la física con el desarrollo de software, así que me matriculé en un máster online en la UOC.', en: 'I kept programming after graduation. I wanted to combine physics with software development, so I enrolled in an online master’s at the UOC.' },
   },
   {
     title: { es: 'Máster en Ciencia de Datos y Big Data', en: 'MSc in Data Science and Big Data' },
     intro: { es: 'Desde La Palma aprendí a visualizar datos y a construir modelos de aprendizaje automático. Hice mi TFM y terminé el máster en 2025, mientras trabajaba en el Cabildo.', en: 'Back on La Palma, I learnt to visualise data and build machine learning models. I wrote my thesis and finished my degree in 2025 while working for the island council.' },
     action: { es: 'Más sobre el máster', en: 'More about my master’s', target: 'data-science' },
   },
-  {
-    title: { es: 'Sigo aprendiendo', en: 'Still learning' },
-    intro: { es: 'Para mantenerme al día, leo sobre los últimos avances en IA y sigo formándome con cursos como estos. Lo que más me gusta es probar lo aprendido en mis proyectos.', en: 'I keep up with AI by reading about the latest research and taking courses like these. The part I enjoy most is trying out what I learn in my own projects.' },
-  },
 ];
+const coursesIntro = {
+  es: 'Lo que más me gusta de estos cursos es probar lo que aprendo en mis propios proyectos.',
+  en: 'My favourite part of these courses is trying out what I learn in my own projects.',
+};
 const courses = [
   {
     name: 'Agentic AI Nanodegree', provider: 'Udacity',
@@ -81,32 +81,25 @@ const courses = [
       )}
     </section>
   ))}
-  <div id="lab" hidden>
+  <section id="lab" hidden aria-labelledby="courses-title">
+    <div class="lab-intro">
+      <h2 id="courses-title" data-es="Sigo aprendiendo" data-en="Still learning">Sigo aprendiendo</h2>
+      <p data-es={coursesIntro.es} data-en={coursesIntro.en}>{coursesIntro.es}</p>
+    </div>
     <div class="notebook">
       <svg class="drawing" aria-hidden="true"><use href="#screen"/></svg>
       <canvas tabindex="0" role="img" aria-label="Portátil 3D. Arrastra o usa las flechas para girar." data-aria-es="Portátil 3D. Arrastra o usa las flechas para girar." data-aria-en="Drag the laptop or use the arrow keys to rotate it."></canvas>
     </div>
     <div id="training">
-      <svg class="rays" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-        {[[50,12],[18,24],[82,24],[16,76],[84,76]].map(([x,y]) =>
-          <path d={`M50 55 Q50 ${y} ${x} ${y}`} vector-effect="non-scaling-stroke" />)}
-      </svg>
       {courses.map((course,i) => (
-        <div class="idea" style={`--delay:${i * -1.32}s`}>
+        <div class="idea">
           <button type="button" aria-expanded="false" aria-controls={'course-'+i}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={[
-              'M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3M12 6l2 4 4 2-4 2-2 4-2-4-4-2 4-2Z',
-              'M4 20v-6h3v6zM11 20V9h3v11zM18 20V4h3v16z',
-              'M8 6l-6 6 6 6m8-12 6 6-6 6m-2-15-4 18',
-              'M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10M8 5l9 5v4',
-              'M3 4h18v16H3zM7 9l3 3-3 3m6 0h4',
-            ][i]}/></svg>
-            <span class="course-title"><small>{course.provider}</small><span data-es={course.name} data-en={course.titleEn ?? course.name}>{course.name}</span></span>
+            <span class="course-title"><span data-es={course.name} data-en={course.titleEn ?? course.name}>{course.name}</span><small>{course.provider}</small></span>
             <span class="open-plus" aria-hidden="true">+</span>
           </button>
           <p id={'course-'+i} hidden data-es={course.es} data-en={course.en}>{course.es}</p>
         </div>
       ))}
     </div>
-  </div>
+  </section>
 </div>

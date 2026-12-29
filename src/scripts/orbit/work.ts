@@ -76,6 +76,7 @@ export function initWork(wake: () => void) {
       redraw();
     } catch (error) {
       // Static vector icons and the complete stories remain available without WebGL.
+      laptop.hidden = true;
       console.warn('Using landmark illustrations', error);
     }
   }

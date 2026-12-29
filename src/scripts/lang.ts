@@ -60,6 +60,7 @@ function apply(lang: Lang): void {
   // Segmented toggle on-state.
   document.querySelectorAll<HTMLButtonElement>('.seg [data-lang]').forEach((btn) => {
     btn.classList.toggle('on', btn.dataset.lang === lang);
+    btn.setAttribute('aria-pressed', String(btn.dataset.lang === lang));
   });
 
   document.dispatchEvent(new CustomEvent('pp:lang', { detail: { lang } }));

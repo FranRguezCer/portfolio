@@ -59,22 +59,21 @@ const stops = [
           </div>
         </header>
 
-        <div class="story" aria-live="polite">
+        <div class="story">
           {stops.slice(0, 4).map((_, i) => (
             <section class:list={['chapter', 'chapter-' + i]} inert={i !== 0}>
               {i === 0 && <>
-                <h1 data-es="Hola" data-en="Hello">Hola</h1>
+                <h1 data-es="Hola, soy Francisco" data-en="Hi, I’m Francisco">Hola, soy Francisco</h1>
                 <p class="intro">
-                  <span data-es="Si buscas mi CV, pulsa" data-en="You can read my CV">Si buscas mi CV, pulsa</span>{' '}
-                  <button class="intro-cv" type="button" aria-haspopup="dialog" aria-controls="resume"
-                    aria-label="Aquí puedes ver mi CV" data-aria-es="Aquí puedes ver mi CV" data-aria-en="View my CV here">
-                    <span data-es="aquí" data-en="here">aquí</span>
-                    <svg viewBox="0 0 16 16" aria-hidden="true"><use href="#external"/></svg>
-                  </button>
-                  <strong class="intro-story" data-es="Si quieres conocerme sigue bajando" data-en="Keep scrolling to get to know me">Si quieres conocerme sigue bajando</strong>
+                  <span data-es="Físico e ingeniero de datos e IA." data-en="Physicist and data &amp; AI engineer.">Físico e ingeniero de datos e IA.</span>
+                  <span data-es="Te llevo a la isla donde crecí." data-en="Let me show you where I grew up.">Te llevo a la isla donde crecí.</span>
                 </p>
+                <button class="intro-cv" type="button" aria-haspopup="dialog" aria-controls="resume">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H5v18h14V8l-5-5v5h5M9 12h6m-6 4h4"/></svg>
+                  <span data-es="Ver mi CV" data-en="View my CV">Ver mi CV</span>
+                </button>
               </>}
-              {i === 1 && <h2 data-es="Si te lo cuento es más entretenido" data-en="The story behind my CV is more fun">Si te lo cuento es más entretenido</h2>}
+              {i === 1 && <h2 data-es="Desde la Península, rumbo al suroeste" data-en="Southwest from mainland Spain">Desde la Península, rumbo al suroeste</h2>}
               {i === 2 && <>
                 <h2 data-es="Ya casi hemos llegado" data-en="We’re almost there">Ya casi hemos llegado</h2>
                 <p id="broadcast">
@@ -84,7 +83,7 @@ const stops = [
               </>}
               {i === 3 && <>
                 <h2 data-es="Aquí nací y crecí" data-en="I was born and raised here">Aquí nací y crecí</h2>
-                <p class="subtitle" data-es="¡Qué suerte vivir aquí!" data-en="I’m lucky to call this island home.">¡Qué suerte vivir aquí!</p>
+                <p class="subtitle" data-es="¡Qué suerte vivir en La Palma!" data-en="I’m lucky to call La Palma home.">¡Qué suerte vivir en La Palma!</p>
               </>}
             </section>
           ))}
@@ -113,28 +112,26 @@ const stops = [
         <div class="controls">
           <button id="advance" type="button">
             <span class="arrow"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3.5v16m-6.5-6.4 6.5 6.5 6.5-6.5"/></svg></span>
-            <span class="go" data-es="Haz scroll para explorar" data-en="Scroll to explore">Haz scroll para explorar</span>
+            <span class="go" data-es="Sigue bajando" data-en="Keep scrolling">Sigue bajando</span>
             <span class="swipe" data-es="Desliza" data-en="Swipe up">Desliza</span>
             <span class="explore" data-es="Explorar mi experiencia" data-en="Explore my work">Explorar mi experiencia</span>
             <span class="study-next" data-es="Mi formación" data-en="My education">Mi formación</span>
             <span class="back" data-es="Volver al inicio" data-en="Back to the start">Volver al inicio</span>
           </button>
           <nav aria-label="Etapas del viaje" data-aria-es="Etapas del viaje" data-aria-en="Stops along the way">
-            <output id="step" aria-hidden="true">01</output>
+            <span class="stop-name" role="status"></span>
+            <button type="button" id="itinerary" aria-haspopup="dialog" aria-controls="stops">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.5M3 12h.5M3 18h.5"/></svg>
+              <span data-es="Etapas" data-en="Stops">Etapas</span>
+              <span class="count"><span id="step">1</span> / {stops.length}</span>
+            </button>
             <div class="steps">
               {stops.map((stop,i) => (
                 <button type="button" aria-label={stop.es} data-aria-es={stop.es} data-aria-en={stop.en} aria-current={i === 0 ? 'step' : undefined}>
                   <span></span>
-                  {i === stops.length - 1 && (
-                    <small class="cv-hint" aria-hidden="true">
-                      <span data-es="Mi CV está aquí" data-en="Find my CV here">Mi CV está aquí</span>
-                      <svg viewBox="0 0 20 16"><path d="M1 2c10 0 15 3 15 12m-4-4 4 4 3-5"/></svg>
-                    </small>
-                  )}
                 </button>
               ))}
             </div>
-            <span aria-hidden="true">{String(stops.length).padStart(2, '0')}</span>
           </nav>
           <button class="info" type="button" aria-label="Créditos" data-aria-es="Créditos" data-aria-en="Credits" aria-haspopup="dialog">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path stroke-linecap="round" d="M12 11v5m0-9v.4"/></svg>
@@ -142,6 +139,13 @@ const stops = [
         </div>
       </div>
     </main>
+    <dialog id="stops" aria-labelledby="stops-title">
+      <form method="dialog"><button aria-label="Cerrar" data-aria-es="Cerrar" data-aria-en="Close">×</button></form>
+      <h2 id="stops-title" data-es="Etapas del viaje" data-en="Stops along the way">Etapas del viaje</h2>
+      <ol>
+        {stops.map(stop => <li><button type="button" data-es={stop.es} data-en={stop.en}>{stop.es}</button></li>)}
+      </ol>
+    </dialog>
     <dialog aria-labelledby="credits">
       <form method="dialog"><button aria-label="Cerrar" data-aria-es="Cerrar" data-aria-en="Close">×</button></form>
       <h2 id="credits" data-es="Créditos" data-en="Credits">Créditos</h2>

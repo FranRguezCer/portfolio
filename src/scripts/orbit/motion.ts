@@ -4,6 +4,18 @@ export function scrollTarget(fraction: number) {
   return Math.max(0, Math.min(1, fraction)) * finalStage;
 }
 
+// At rest the camera completes a dissolve without changing native scroll.
+// Spread the remaining flight over the distance to the next stop so a
+// second swipe doesn't first pull the camera back to the half-faded frame.
+export function resumeFlight(position: number, rest: number) {
+  const stop = Math.round(rest);
+  const direction = Math.sign(rest - stop);
+  const distance = (position - stop) * direction;
+  if (distance <= 0 || distance >= 1) return position;
+  const offset = Math.abs(rest - stop);
+  return stop + direction * Math.max(0, distance - offset) / (1 - offset);
+}
+
 // Ease wheel and touch input continuously. Only deliberate jumps via the
 // navigation controls use a longer camera move.
 export function followScroll(position: number, target: number, elapsed: number, direct: boolean) {

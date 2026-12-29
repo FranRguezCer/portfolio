@@ -9,7 +9,7 @@ import BackToTopButton from '../components/BackToTopButton.astro';
 interface Props {
   title: string;
   description: string;
-  /** Route key consumed by scrollspy + canonical link. */
+  /** Route key consumed by page styles. */
   route?: 'home' | 'work' | '404';
   /** Pre-rendered language. Runtime toggle still swaps via JS; this only sets
    *  the initial <html lang> and the static HTML's data-en/data-es defaults. */
@@ -22,7 +22,7 @@ const {
   title,
   description,
   route = 'home',
-  lang = 'en',
+  lang = 'es',
   ogImage = '/portfolio/img/og-default.png',
   canonical,
 } = Astro.props;
@@ -45,7 +45,7 @@ const personSchema = {
 };
 ---
 <!doctype html>
-<html lang={lang} data-theme="light">
+<html lang={lang} data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -71,49 +71,31 @@ const personSchema = {
 
     <script is:inline type="application/ld+json" set:html={JSON.stringify(personSchema)} />
 
-    <!-- Boot: read persisted theme + lang from localStorage and apply BEFORE
-         the body paints, so the user never sees a flash of the wrong palette
-         or English text on what should be a Spanish-first visit. -->
+    <!-- Match the stored reading palette before first paint. -->
     <script is:inline>
       (function bootPaint() {
         try {
           var theme = localStorage.getItem('pp-theme');
-          if (theme !== 'light' && theme !== 'dark') theme = 'light';
+          if (theme !== 'light' && theme !== 'dark') theme = 'dark';
           document.documentElement.dataset.theme = theme;
-          document.documentElement.dataset.preTheme = theme;
-          document.documentElement.dataset.preLang =
-            localStorage.getItem('pp-lang') === 'es' ? 'es' : 'en';
-          var fs = localStorage.getItem('a11y-font');
-          if (fs === 'lg' || fs === 'xl') {
-            document.documentElement.dataset.preA11yText = fs;
-          }
-          var cb = localStorage.getItem('a11y-cb');
-          if (cb && cb !== 'none') {
-            document.documentElement.dataset.preA11yCb = cb;
-          }
         } catch (_) { /* ignore */ }
       })();
     </script>
   </head>
-  <body data-theme="light" data-lang={lang} data-route={route}>
+  <body data-lang={lang} data-route={route}>
     <A11ySvgFilters />
     <div id="app" class="page">
       <Navbar route={route} lang={lang} />
-      <div class="route-shell">
+      <main class="route-shell">
         <slot />
-      </div>
+      </main>
       <Footer />
     </div>
     <BackToTopButton />
 
     <script>
-      // Order matters: theme writes body[data-theme], lang writes
-      // body[data-lang] and rewrites textContent / tooltips, scrollspy
-      // pins the navbar based on body[data-route], a11y reads the four
-      // persisted attributes, back-to-top wires the floating button.
       import '../scripts/theme.ts';
       import '../scripts/lang.ts';
-      import '../scripts/scrollspy.ts';
       import '../scripts/a11y.ts';
       import '../scripts/backToTop.ts';
     </script>

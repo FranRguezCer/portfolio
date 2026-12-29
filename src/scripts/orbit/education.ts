@@ -12,35 +12,26 @@ export function initEducation(go: (stage: number) => void) {
   const lab = section.querySelector<HTMLElement>('#lab')!;
   const training = lab.querySelector<HTMLElement>('#training')!;
   const ideas = [...training.querySelectorAll<HTMLElement>('.idea')];
-  let pinned: HTMLElement | null = null;
-
   function expand(active: HTMLElement | null) {
     for (const idea of ideas) {
       idea.querySelector('button')!.setAttribute('aria-expanded', String(idea === active));
       idea.querySelector('p')!.hidden = idea !== active;
     }
   }
-  function collapse() {
-    pinned = null;
-    expand(null);
-  }
   for (const idea of ideas) {
-    idea.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') expand(idea); });
-    idea.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') expand(pinned); });
-    idea.querySelector('button')!.addEventListener('click', () => {
-      pinned = pinned === idea ? null : idea;
-      expand(pinned);
+    const button = idea.querySelector('button')!;
+    button.addEventListener('click', () => {
+      expand(button.getAttribute('aria-expanded') === 'true' ? null : idea);
+      // Short screens may need to scroll the list to fit the full answer.
+      if (training.scrollHeight > training.clientHeight) idea.scrollIntoView({block: 'nearest'});
     });
   }
-  document.addEventListener('pointerdown', e => {
-    if (pinned && !training.contains(e.target as Node)) collapse();
-  });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !lab.hidden) collapse(); });
+  lab.addEventListener('keydown', e => { if (e.key === 'Escape') expand(null); });
 
   function route(frame: Frame, online: boolean) {
     const a = project(frame, station);
     const b = project(frame, online ? uoc : anchieta);
-    const height = frame.height * (frame.width > frame.height ? .16 : .09);
+    const height = frame.height * (frame.width / frame.height > 1.1 ? .16 : .09);
     const cx = (a.x + b.x)/2;
     const cy = (a.y + b.y)/2 - height * (online ? 1.1 : 1.6);
     const path = `M${a.x} ${a.y} Q${cx} ${cy} ${b.x} ${b.y}`;
@@ -60,9 +51,8 @@ export function initEducation(go: (stage: number) => void) {
     const stage = Math.round(progress);
     const showLab = progress > 8.5 && progress < 9.5;
     const courses = 1 - smooth(.08,.47,Math.abs(progress - 9));
-    if (!training.inert && courses < .25) collapse();
+    if (!training.inert && courses < .25) expand(null);
     training.inert = courses < .25;
-    training.hidden = courses === 0;
     lab.hidden = !showLab;
     if (showLab) {
       const alpha = smooth(8.5,8.94,progress) * (1-smooth(9.08,9.5,progress));

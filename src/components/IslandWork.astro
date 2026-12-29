@@ -1,6 +1,7 @@
 ---
 import '../styles/island-work.css';
 import { anchieta, uoc } from '../scripts/orbit/view';
+import { WORK } from '../data/site';
 
 type TextPair = { es: string; en: string };
 type Place = {
@@ -162,6 +163,17 @@ const places: Place[] = [
           <h3 data-es={place.project.title.es} data-en={place.project.title.en}>{place.project.title.es}</h3>
           <p data-es={place.project.es} data-en={place.project.en}>{place.project.es}</p>
         </section>}
+        {place.id === 'gtc' && (
+          <section class="project-list">
+            <h3 data-es="Proyectos en el telescopio" data-en="Projects at the telescope">Proyectos en el telescopio</h3>
+            {WORK.map(w => (
+              <a href={import.meta.env.BASE_URL + 'work/' + w.slug + '/'}>
+                <span data-es={w.title.es} data-en={w.title.en}>{w.title.es}</span>
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg>
+              </a>
+            ))}
+          </section>
+        )}
         <footer>
           {place.links.map(link => <a href={link.url} target="_blank" rel="noopener noreferrer"><span data-es={link.name} data-en={link.en ?? link.name}>{link.name}</span><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#external"/></svg></a>)}
         </footer>

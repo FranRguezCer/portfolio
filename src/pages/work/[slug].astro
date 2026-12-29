@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { PUBLICATIONS, STR, WORK } from '../../data/site';
+import { PUBLICATIONS, WORK } from '../../data/site';
 
 export function getStaticPaths() {
   return WORK.map((w) => ({ params: { slug: w.slug } }));
@@ -16,120 +16,94 @@ const relatedPublication = w.relatedPublicationId
   ? PUBLICATIONS.find((publication) => publication.id === w.relatedPublicationId)
   : undefined;
 
-const en = STR.en;
-const es = STR.es;
-const basePath = '/portfolio';
+const base = import.meta.env.BASE_URL;
 ---
 <BaseLayout
-  title={`${w.title.en} · Francisco Rodríguez`}
-  description={w.oneLiner.en}
+  title={`${w.title.es} · Francisco Rodríguez`}
+  description={w.oneLiner.es}
   route="work"
 >
-  <!-- Breadcrumb -->
-  <div class="container">
-    <section style="padding-top: 56px; padding-bottom: 24px;">
-      <div class="mono" style="font-size: 12px; color: var(--muted);">
-        <a
-          href={`${basePath}/#sistemas-destacados`}
-          style="color: inherit; text-decoration: none;"
-          data-en={en.crumbWork}
-          data-es={es.crumbWork}
-        >{en.crumbWork}</a>
-        <span style="margin: 0 10px;">/</span>
-        <span style="color: var(--fg);">{w.id} · {w.slug}</span>
-      </div>
-    </section>
-  </div>
+  <article class="container case">
+    <header>
+      <a class="return-link" href={base + '#experiencia'}>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M17 10H3m6-6-6 6 6 6"/></svg>
+        <span data-en="Back to La Palma" data-es="Volver a La Palma">Volver a La Palma</span>
+      </a>
+      <h1 data-es={w.title.es} data-en={w.title.en}>{w.title.es}</h1>
+      <p class="lead" data-es={w.oneLiner.es} data-en={w.oneLiner.en}>{w.oneLiner.es}</p>
+    </header>
+    <figure>
+      <img src={base + 'img/banner-roque-muchachos.jpg'} alt="" />
+      <figcaption>Roque de los Muchachos, La Palma</figcaption>
+    </figure>
 
-  <!-- Hero -->
-  <div class="container">
-    <section style="padding: 8px 0 40px;">
-      <div class="eyebrow">
-        <span class="num">{w.id}</span><span>/</span>
-        <span data-en={w.domain.en} data-es={w.domain.es}>{w.domain.en}</span>
-      </div>
-      <h1
-        style="font-size: 64px; line-height: 1.0; letter-spacing: -0.028em; font-weight: 500; margin: 24px 0 24px; max-width: 20ch;"
-        data-en={w.title.en}
-        data-es={w.title.es}
-      >{w.title.en}</h1>
-      <p
-        class="body-lg"
-        style="max-width: 64ch; font-size: 20px;"
-        data-en={w.oneLiner.en}
-        data-es={w.oneLiner.es}
-      >{w.oneLiner.en}</p>
-      <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-top: 28px;">
-        {w.stack.map((s) => (
-          <span class="chip">{s}</span>
-        ))}
-      </div>
-    </section>
-  </div>
-
-  <!-- Body -->
-  <div class="container">
-    <section style="padding: 32px 0 24px; border-top: 1px solid var(--hairline);">
-      <div style="max-width: 760px; margin: 0 auto;">
-        {w.sections.en.map((section, sectionIndex) => (
-          <section style="margin-top: 48px;">
-            <div class="eyebrow">
-              <span class="num">{String(sectionIndex + 1).padStart(2, '0')}</span><span>/</span>
-              <span data-en={section.title} data-es={w.sections.es[sectionIndex].title}>{section.title}</span>
-            </div>
-            <div style="margin-top: 18px; display: flex; flex-direction: column; gap: 14px;">
-              {section.paragraphs.map((paragraph, paragraphIndex) => (
-                <p class="body" style="font-size: 17px; line-height: 1.7; margin: 0;" data-en={paragraph} data-es={w.sections.es[sectionIndex].paragraphs[paragraphIndex]}>{paragraph}</p>
-              ))}
-            </div>
-          </section>
-        ))}
-
-        {relatedPublication && (
-          <aside style="margin-top: 48px; border: 1px solid var(--border); padding: 24px;">
-            <div class="eyebrow" data-en="Related publication" data-es="Publicación relacionada">Related publication</div>
-            <div style="font-size: 18px; line-height: 1.4; margin-top: 12px;">{relatedPublication.title}</div>
-            <div class="small" style="margin-top: 8px;">
-              <span data-en={relatedPublication.role.en} data-es={relatedPublication.role.es}>{relatedPublication.role.en}</span>
-              <span> · {relatedPublication.venue} · {relatedPublication.year}</span>
-            </div>
-            <a class="mono" style="display: inline-block; margin-top: 14px; font-size: 12px; color: var(--fg);" href={relatedPublication.doi} target="_blank" rel="noopener noreferrer">DOI: 10.1117/12.3104049 ↗</a>
-          </aside>
-        )}
-
-        <div style="margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--hairline);">
-          <a
-            href={`${basePath}/#sistemas-destacados`}
-            class="mono"
-            style="font-size: 12px; color: var(--muted); text-decoration: none; letter-spacing: 0.06em; text-transform: uppercase;"
-            data-en="← Back to my portfolio"
-            data-es="← Volver a trabajo"
-          >← Back to my portfolio</a>
+    {w.sections.es.map((section, i) => (
+      <section>
+        <h2 data-en={w.sections.en[i].title} data-es={section.title}>{section.title}</h2>
+        <div>
+          {section.paragraphs.map((p, j) => (
+            <p data-es={p} data-en={w.sections.en[i].paragraphs[j]}>{p}</p>
+          ))}
         </div>
-      </div>
+      </section>
+    ))}
+    <section>
+      <h2 data-en="Tools and methods" data-es="Herramientas y métodos">Herramientas y métodos</h2>
+      <p>{w.stack.join(' · ')}</p>
     </section>
-  </div>
-
-  <!-- Up next -->
-  <div class="container">
-    <div
-      class="home-grid-2"
-      style="border-top: 1px solid var(--hairline); margin-top: 32px; padding-top: 32px; padding-bottom: 64px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px;"
-    >
-      <a
-        href={`${basePath}/work/${prev.slug}/`}
-        style="border: 1px solid var(--border); padding: 28px; text-decoration: none; color: inherit;"
-      >
-        <div class="mono" style="font-size: 11px; color: var(--muted); margin-bottom: 8px; letter-spacing: 0.06em; text-transform: uppercase;" data-en="← Previous" data-es="← Anterior">← Previous</div>
-        <div style="font-size: 18px; font-weight: 500; letter-spacing: -0.005em;" data-en={prev.title.en} data-es={prev.title.es}>{prev.title.en}</div>
-      </a>
-      <a
-        href={`${basePath}/work/${next.slug}/`}
-        style="border: 1px solid var(--border); padding: 28px; text-decoration: none; color: inherit; text-align: right;"
-      >
-        <div class="mono" style="font-size: 11px; color: var(--muted); margin-bottom: 8px; letter-spacing: 0.06em; text-transform: uppercase;" data-en="Next →" data-es="Siguiente →">Next →</div>
-        <div style="font-size: 18px; font-weight: 500; letter-spacing: -0.005em;" data-en={next.title.en} data-es={next.title.es}>{next.title.en}</div>
-      </a>
-    </div>
-  </div>
+    {relatedPublication && (
+      <section>
+        <h2 data-en="Publication" data-es="Publicación">Publicación</h2>
+        <div>
+          <a lang="en" href={relatedPublication.doi} target="_blank" rel="noopener noreferrer">{relatedPublication.title}</a>
+          <p>
+            <span data-en={relatedPublication.role.en} data-es={relatedPublication.role.es}>{relatedPublication.role.es}</span>
+            {' · '}{relatedPublication.venue}, {relatedPublication.year}
+          </p>
+        </div>
+      </section>
+    )}
+    <nav class="other-projects" aria-label="Otros proyectos" data-aria-es="Otros proyectos" data-aria-en="Other projects">
+      {[prev, next].map((project,i) => (
+        <a href={base + 'work/' + project.slug + '/'}>
+          <span data-es={i ? 'Siguiente' : 'Anterior'} data-en={i ? 'Next' : 'Previous'}>{i ? 'Siguiente' : 'Anterior'}</span>
+          <strong data-es={project.title.es} data-en={project.title.en}>{project.title.es}</strong>
+        </a>
+      ))}
+    </nav>
+  </article>
 </BaseLayout>
+
+<style>
+  .case { padding-top: clamp(24px, 5vw, 72px); }
+  header { max-width: 54rem; }
+  .lead { max-width: 59ch; }
+  figure { margin: clamp(28px, 4vw, 52px) 0; }
+  img { display: block; width: 100%; aspect-ratio: 5 / 1; object-fit: cover; }
+  figcaption { margin-top: .55rem; color: var(--muted); font-size: .925rem; }
+  section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+    gap: 4%;
+    padding-block: clamp(20px,3vw,40px);
+    border-top: 1px solid var(--hairline);
+    font-size: clamp(1.05rem,1.35vw,1.22rem);
+    line-height: 1.65;
+    color: var(--fg-soft);
+  }
+  h2 { margin: 0; color: var(--fg); font-weight: 610; font-size: 1.17em; line-height: 1.3; letter-spacing: -.025em; }
+  p { margin: 0; max-width: 68ch; text-wrap: pretty; }
+  p + p, a + p { margin-top: .9em; }
+  .other-projects { display: flex; justify-content: space-between; gap: 1rem 3rem; padding: 2rem 0 3rem; border-top: 1px solid var(--hairline); }
+  .other-projects a { display: grid; align-content: start; gap: .45em; text-decoration: none; }
+  .other-projects a:last-child { text-align: right; }
+  .other-projects span { color: var(--muted); }
+  .other-projects strong { font-weight: 580; font-size: 1.25rem; }
+  .other-projects a:hover strong { text-decoration: underline; }
+  @media (max-width: 750px) {
+    img { aspect-ratio: 2.4; }
+    section { grid-template-columns: minmax(0,1fr); gap: .65rem; }
+    .other-projects { flex-direction: column; }
+    .other-projects a:last-child { text-align: left; }
+  }
+</style>

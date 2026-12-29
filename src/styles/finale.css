@@ -10,7 +10,7 @@
   font-size: min(4.85vw, 9.6vh);
   line-height: 1.04;
   font-weight: 565;
-  letter-spacing: -.065em;
+  letter-spacing: -.038em;
   text-wrap: balance;
   margin-left: -.05em;
 }
@@ -47,11 +47,14 @@
 #farewell h2 {
   position: absolute;
   top: 15%;
-  width: 100%;
-  transform: translateY(-50%);
+  width: max-content;
+  max-width: 90%;
+  margin-left: 0;
+  left: 50%;
+  transform: translate(-50%, -50%);
   text-align: center;
   font-size: min(4vw, 6.9vh);
-  letter-spacing: -.055em;
+  letter-spacing: -.038em;
 }
 #moon {
   position: absolute;
@@ -100,7 +103,6 @@
 .moon-tip::before { content: ''; position: absolute; inset: -8px; border-radius: inherit; }
 .moon-tip svg { width: .95em; height: .95em; color: var(--sky); }
 #moon:is(:focus-visible,:hover) .moon-tip { background: #124571; }
-html:has(#resume[open]) { overflow: hidden; }
 #resume {
   width: min(95vw,900px);
   height: 91dvh;
@@ -111,7 +113,7 @@ html:has(#resume[open]) { overflow: hidden; }
   overscroll-behavior: contain;
 }
 #resume[open] { display: flex; flex-direction: column; }
-#resume::backdrop { background: #01060bd9; backdrop-filter: blur(12px); }
+#resume::backdrop { background: #01060bd9; backdrop-filter: blur(5px); }
 .pdf-tools, .pdf-tools .scale, .pdf-tools a { display: flex; align-items: center; }
 .pdf-tools { padding: .6em .9em .6em 1.4em; gap: 1em; }
 .pdf-tools h2 { font-size: 1.09em; margin: 0 auto 0 0; white-space: nowrap; }
@@ -145,28 +147,33 @@ html:has(#resume[open]) { overflow: hidden; }
   #contact { width: 90%; left: 5%; top: 68%; text-align: center; }
   #contact h2 { font-size: min(8.9vw,5.25vh); }
   .connect, .connect .mail { justify-content:center; }
-  #contact .intro { margin: 1.55vh auto 0; font-size: min(4.15vw,2.25vh); }
+  #contact .intro { margin: 1.55vh auto 0; font-size: clamp(15px,2.25vh,22px); }
   .connect { margin-top: 1.25vh; row-gap: 0; }
-  .connect a { font-size: min(3.9vw,2vh); }
-  .connect .mail { font-size: min(4.45vw,2.3vh); }
-  #farewell h2 { width: 86%; left: 7%; top: 17%; font-size: min(9vw,4.9vh); }
+  .connect a { font-size: clamp(15px,2vh,20px); }
+  .connect .mail { font-size: clamp(16px,2.3vh,24px); }
+  #farewell h2 { max-width: 86%; top: 17%; font-size: min(9vw,4.9vh); }
 }
 @media (max-width: 680px) {
   .moon-tip { font-size: clamp(11px,3.3vw,12px); padding: .55em .75em; gap: .4em; }
   #resume { width: 98vw; border-radius: 16px; }
   .pdf-tools { font-size: clamp(11px,3.2vw,14px); gap: .3em; padding: 6px 5px 6px 12px; }
-  .pdf-tools button, .pdf-tools form button { width: 8vw; }
+  .pdf-tools button, .pdf-tools form button { width: clamp(33px, 9vw, 44px); }
   .pdf-tools output { min-width: 2.7em; }
   .pdf-tools a { padding-inline: .5em; }
   .pdf-tools a[download] { padding-inline: .75em; }
   .document { padding: 4px; }
 }
+@media (max-width: 400px) {
+  .pdf-tools { font-size: 13px; padding: 5px 4px 5px 9px; gap: 2px; }
+  .pdf-tools a { justify-content: center; min-width: 36px; }
+  .pdf-tools a[download] span { position: absolute; clip-path: inset(50%); }
+}
 @media (max-height: 530px) and (min-aspect-ratio: 11/10) {
   #contact h2 { font-size: 8vh; }
-  #contact .intro, .connect a { font-size: 3.6vh; }
+  #contact .intro, .connect a { font-size: clamp(13px,3.6vh,17px); }
   .connect { margin-top: 1vh; row-gap: 0; }
   .connect .mail { font-size: 4.35vh; }
   .connect a { min-height: 9vh; }
   .moon-tip { font-size: 10px; padding: .5em .7em; }
-  #farewell h2 { font-size: 6.3vh; }
+  #farewell h2 { font-size: 6.3vh; top: max(15%, 64px); }
 }

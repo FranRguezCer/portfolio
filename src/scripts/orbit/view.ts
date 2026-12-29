@@ -23,7 +23,7 @@ export function framing(progress: number, width: number, height: number) {
     x: portrait ? .5 : .665, y: portrait ? .34 : .5,
   };
   const online = {
-    lon: -7.8, lat: 35, span: radians * Math.max(portrait ? 33 : 20, (portrait ? 23.8 : 32) / aspect),
+    lon: -7.8, lat: 35, span: radians * Math.max(portrait ? 33 : height < 540 ? 24 : 20, (portrait ? 23.8 : 32) / aspect),
     x: portrait ? .5 : .626, y: portrait ? .327 : .5,
   };
   const home = { lon: -17.846, lat: 28.65, span: radians * (portrait ? 1.18 : .63), x: portrait ? .5 : .304, y: portrait ? .275 : .5 };
@@ -32,7 +32,7 @@ export function framing(progress: number, width: number, height: number) {
   const closingDiameter = closingSize(width,height) / height;
   const closingDistance = Math.sqrt(1 + (orbitDistance ** 2 - 1) * (fraction / closingDiameter) ** 2);
   const path = [
-    { lon: -16, lat: 18, span: initialSpan, x: portrait ? .50 : .711, y: portrait ? .323 : .504 },
+    { lon: -16, lat: 18, span: initialSpan, x: portrait ? .50 : .72, y: portrait ? .315 : .504 },
     { lon: -3.8, lat: 40, span: radians * Math.max(17, 15 / aspect), x: portrait ? .5 : .675, y: portrait ? .335 : .50 },
     { lon: -15.85, lat: 28.36, span: radians * Math.max(3.75, (portrait ? 5.85 : 9.3) / aspect), x: portrait ? .5 : .615, y: portrait ? .328 : .56 },
     home,

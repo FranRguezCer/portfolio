@@ -1,5 +1,5 @@
 import { initLocal } from './local';
-import { followScroll, scrollTarget } from './motion';
+import { followScroll, resumeFlight, scrollTarget } from './motion';
 import { finalStage, framing, smooth, sunlight, type Frame } from './view';
 import { initWork } from './work';
 import { initEducation } from './education';
@@ -14,6 +14,10 @@ const fallback = document.querySelector<HTMLElement>('#fallback')!;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const chapters = Array.from(document.querySelectorAll<HTMLElement>('.chapter'));
 const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('.steps button'));
+const itinerary = document.querySelector<HTMLButtonElement>('#itinerary')!;
+const stopName = document.querySelector<HTMLElement>('.stop-name')!;
+const stops = document.querySelector<HTMLDialogElement>('#stops')!;
+const entries = [...stops.querySelectorAll<HTMLButtonElement>('li button')];
 const advance = document.querySelector<HTMLButtonElement>('#advance')!;
 const dialog = document.querySelector<HTMLDialogElement>('dialog[aria-labelledby="credits"]')!;
 const work = initWork(wake);
@@ -80,6 +84,8 @@ let active = -1;
 let width = 0, height = 0, distance = 1;
 let fraction = 0;
 let destination: number | undefined;
+let rest = 0;
+let settleTimer = 0;
 let lastFrame = 0;
 let animation = 0;
 let idle = 0;
@@ -96,11 +102,12 @@ function render(time: number) {
   animation = 0;
   const reduced = reduceMotion.matches;
   fraction = window.scrollY / distance;
-  const target = scrollTarget(fraction);
+  const position = scrollTarget(fraction);
+  const target = reduced ? Math.round(position) : resumeFlight(position, rest);
   if (destination !== undefined && Math.abs(target - destination) * distance > finalStage) destination = undefined;
   const elapsed = Math.min(32, time - lastFrame);
   lastFrame = time;
-  progress = reduced ? Math.round(target) : followScroll(progress, target, elapsed, destination !== undefined);
+  progress = reduced ? target : followScroll(progress, target, elapsed, destination !== undefined);
   if (progress === target) destination = undefined;
   const frame = framing(progress, width, height);
   if (progress !== previousProgress) {
@@ -116,7 +123,8 @@ function render(time: number) {
   if ((!reduced && progress !== target) || fading) wake();
   else if (!document.hidden && !document.querySelector('dialog[open]')) {
     const still = reduced || ((!draw || contextLost) && !moon);
-    idle = window.setTimeout(wake, still ? 5_000 : frame.zoom < .65 ? 16 : 60);
+    // Reserve the full frame rate for scrolling and slow down idle cloud drift.
+    idle = window.setTimeout(wake, still ? 5_000 : frame.zoom < .65 ? 32 : 85);
   }
 }
 
@@ -128,11 +136,14 @@ function updateStory(frame: Frame, reduced: boolean) {
     chapters.forEach((element, i) => {
       element.inert = i !== stage;
     });
-    buttons.forEach((button, i) => {
-      if (i === stage) button.setAttribute('aria-current', 'step');
-      else button.removeAttribute('aria-current');
-    });
-    document.querySelector('#step')!.textContent = String(stage + 1).padStart(2,'0');
+    for (const list of [buttons, entries]) {
+      list.forEach((button, i) => {
+        if (i === stage) button.setAttribute('aria-current', 'step');
+        else button.removeAttribute('aria-current');
+      });
+    }
+    document.querySelector('#step')!.textContent = String(stage + 1);
+    stopName.textContent = entries[stage].textContent;
     advance.classList.toggle('island', stage === 3);
     advance.classList.toggle('work', stage === 4);
     advance.classList.toggle('end', stage === finalStage);
@@ -180,35 +191,52 @@ function resize() {
 }
 
 function go(stage: number) {
+  clearTimeout(settleTimer);
+  rest = stage;
   destination = stage;
   // The camera handles easing, so avoid a second browser scroll animation.
   window.scrollTo({ top: distance * stage / finalStage, behavior: 'instant' });
   wake();
 }
 
-function syncButtons() {
-  document.querySelectorAll<HTMLButtonElement>('.seg button').forEach(button => {
-    button.setAttribute('aria-pressed', String(button.dataset.lang === document.documentElement.lang));
-  });
-}
-
 document.addEventListener('pp:lang', () => {
-  syncButtons();
+  if (active >= 0) stopName.textContent = entries[active].textContent;
   previousProgress = -1;
   wake();
 });
-syncButtons();
 buttons.forEach((el, i) => el.addEventListener('click', () => go(i)));
+itinerary.addEventListener('click', () => {
+  stops.showModal();
+  entries[active]?.focus();
+});
+entries.forEach((entry, i) => entry.addEventListener('click', () => {
+  stops.close();
+  go(i);
+}));
 advance.addEventListener('click', () => go((active + 1) % buttons.length));
 document.querySelector('#restart')!.addEventListener('click', () => go(0));
 document.querySelector('.info')!.addEventListener('click', () => dialog.showModal());
-dialog.addEventListener('close',wake);
-dialog.addEventListener('click', e => {
-  if (e.target === dialog && !dialog.matches(':hover')) dialog.close();
-});
-window.addEventListener('scroll', wake, { passive: true });
+for (const panel of [dialog, stops]) {
+  panel.addEventListener('close', wake);
+  panel.addEventListener('click', e => {
+    if (e.target !== panel) return;
+    const box = panel.getBoundingClientRect();
+    if (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom) panel.close();
+  });
+}
+window.addEventListener('scroll', () => {
+  wake();
+  clearTimeout(settleTimer);
+  if (!reduceMotion.matches) {
+    settleTimer = window.setTimeout(() => {
+      rest = scrollTarget(window.scrollY / distance);
+      wake();
+    }, 240);
+  }
+}, { passive: true });
 const routes = new Map([['#experiencia',4], ['#formacion',5], ['#ull',6], ['#uoc',8],
-  ['#cursos',9], ['#contacto',10], ['#cv',finalStage]]);
+  ['#cursos',9], ['#contacto',10], ['#cv',finalStage],
+  ['#sistemas-destacados',4], ['#experience',4], ['#education',5], ['#contact',10]]);
 function visitHash() {
   const step = routes.get(location.hash);
   if (step !== undefined) go(step);

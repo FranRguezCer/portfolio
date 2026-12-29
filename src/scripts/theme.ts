@@ -15,7 +15,7 @@ function read(): Theme {
   } catch {
     /* ignore */
   }
-  return 'light';
+  return 'dark';
 }
 
 function syncTooltip(theme: Theme): void {

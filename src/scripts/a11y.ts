@@ -66,6 +66,7 @@ function applyLens(on: boolean): void {
 
   const wrap = document.createElement('div');
   wrap.className = 'a11y-lens';
+  wrap.inert = true;
   wrap.style.cssText = `position:fixed; width:${LENS_SIZE}px; height:${LENS_SIZE}px; border-radius:50%; overflow:hidden; pointer-events:none; z-index:9999; box-shadow:0 6px 28px rgba(0,0,0,0.28), 0 0 0 2px var(--fg) inset; background:var(--bg); opacity:0; transition:opacity 0.12s; left:-9999px; top:-9999px;`;
   const inner = document.createElement('div');
   inner.style.cssText = `position:absolute; left:0; top:0; transform-origin:0 0; transform:scale(${LENS_SCALE}); width:100vw; height:100vh; pointer-events:none;`;
@@ -173,6 +174,7 @@ function syncToggleButtonState(state: State): void {
 function syncPanelControls(state: State): void {
   document.querySelectorAll<HTMLButtonElement>('[data-a11y-font]').forEach((b) => {
     b.classList.toggle('on', b.dataset.a11yFont === state.font);
+    b.setAttribute('aria-pressed', String(b.dataset.a11yFont === state.font));
   });
   const lensBtn = document.getElementById('a11y-lens-toggle');
   if (lensBtn) {
@@ -237,8 +239,20 @@ function setup(): void {
       openPanel(panel?.hidden ?? true);
     });
   }
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && btn?.getAttribute('aria-expanded') === 'true') {
+      openPanel(false);
+      btn.focus();
+    }
+  });
+  document.addEventListener('pointerdown', event => {
+    if (event.target instanceof Element && !event.target.closest('.a11y-wrap')) openPanel(false);
+  });
   const closeBtn = document.getElementById('a11y-close');
-  if (closeBtn) closeBtn.addEventListener('click', () => openPanel(false));
+  closeBtn?.addEventListener('click', () => {
+    openPanel(false);
+    btn?.focus();
+  });
 
   // Font segmented control.
   document.querySelectorAll<HTMLButtonElement>('[data-a11y-font]').forEach((b) => {
