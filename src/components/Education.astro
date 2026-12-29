@@ -4,53 +4,53 @@ import '../styles/lab.css';
 
 const chapters = [
   {
-    title: { es: 'Siempre quise saber por qué', en: 'I always wanted to know why' },
-    intro: { es: 'Esa curiosidad me llevó a estudiar ciencias. Para entender un poco mejor cómo funciona el universo, crucé el mar hasta Tenerife.', en: 'That curiosity drew me to science. To understand a little more about how the universe works, I crossed the water to Tenerife.' },
+    title: { es: 'Siempre quise saber por qué', en: 'I’ve always been curious' },
+    intro: { es: 'Esa curiosidad me llevó a estudiar ciencias. Para entender un poco mejor cómo funciona el universo, crucé el mar hasta Tenerife.', en: 'How does the universe work? That question took me from La Palma to the neighbouring island of Tenerife, where I studied physics.' },
   },
   {
     title: { es: 'Grado en Física', en: 'BSc in Physics' },
-    intro: { es: 'En la Universidad de La Laguna descubrí Python. Empecé con pequeños scripts y acabé usándolo para estudiar cómo captamos la luz de las estrellas. Me gradué en 2021.', en: 'I discovered Python at the University of La Laguna. I started with small scripts and ended up using it to study how we capture starlight. I graduated in 2021.' },
-    action: { es: 'Más sobre el grado', en: 'About my degree', target: 'physics' },
+    intro: { es: 'En la Universidad de La Laguna descubrí Python. Empecé con pequeños scripts y acabé usándolo para estudiar cómo captamos la luz de las estrellas. Me gradué en 2021.', en: 'I wrote my first Python scripts at the University of La Laguna. By the time I graduated in 2021, I was using Python to study how telescopes detect starlight.' },
+    action: { es: 'Más sobre el grado', en: 'More about my degree', target: 'physics' },
   },
   {
     title: { es: 'Mi siguiente etapa fue digital', en: 'My next chapter was online' },
-    intro: { es: 'Seguí experimentando con Python. Quería combinar lo que había aprendido en Física con el desarrollo de software, así que me matriculé en un máster online en la UOC.', en: 'I kept experimenting with Python. I wanted to bring physics and software development together, so I enrolled in an online master’s degree at the UOC.' },
+    intro: { es: 'Seguí experimentando con Python. Quería combinar lo que había aprendido en Física con el desarrollo de software, así que me matriculé en un máster online en la UOC.', en: 'The more I experimented with Python, the more I wanted to combine physics with software development. So I enrolled in an online master’s programme at the UOC.' },
   },
   {
     title: { es: 'Máster en Ciencia de Datos y Big Data', en: 'MSc in Data Science and Big Data' },
-    intro: { es: 'Desde La Palma aprendí a visualizar datos y a construir modelos de aprendizaje automático. Hice mi TFM y terminé el máster en 2025, mientras trabajaba en el Cabildo.', en: 'From La Palma, I learned to visualise data and build machine learning models. I completed my thesis and graduated in 2025 while working at the island council.' },
-    action: { es: 'Más sobre el máster', en: 'About my master’s degree', target: 'data-science' },
+    intro: { es: 'Desde La Palma aprendí a visualizar datos y a construir modelos de aprendizaje automático. Hice mi TFM y terminé el máster en 2025, mientras trabajaba en el Cabildo.', en: 'Back on La Palma, I learnt to visualise data and build machine learning models. I wrote my thesis and finished my degree in 2025 while working for the island council.' },
+    action: { es: 'Más sobre el máster', en: 'More about my master’s', target: 'data-science' },
   },
   {
     title: { es: 'Sigo aprendiendo', en: 'Still learning' },
-    intro: { es: 'Para mantenerme al día, leo sobre los últimos avances en IA y sigo formándome con cursos como estos. Lo que más me gusta es probar lo aprendido en mis proyectos.', en: 'I keep up with the latest developments in AI through reading and courses like these. My favourite part is trying out what I learn in my own projects.' },
+    intro: { es: 'Para mantenerme al día, leo sobre los últimos avances en IA y sigo formándome con cursos como estos. Lo que más me gusta es probar lo aprendido en mis proyectos.', en: 'I keep up with AI by reading about the latest research and taking courses like these. The part I enjoy most is trying out what I learn in my own projects.' },
   },
 ];
 const courses = [
   {
     name: 'Agentic AI Nanodegree', provider: 'Udacity',
     es: 'En el plan de formación de GRANTECAN de 2025 aprendí a diseñar, desarrollar y coordinar agentes basados en modelos de lenguaje.',
-    en: 'As part of GRANTECAN’s 2025 training programme, I learned to design, build and coordinate agents powered by language models.',
+    en: 'As part of my training at GRANTECAN in 2025, I learnt to build AI agents with language models and design ways for them to work together.',
   },
   {
     name: 'Google Data Analytics', provider: 'Coursera',
     es: 'Ocho cursos de Google sobre cómo preparar, limpiar, analizar y visualizar datos, interpretar los resultados y usarlos para tomar decisiones.',
-    en: 'Eight Google courses on preparing, cleaning, analysing and visualising data, then interpreting the results to guide decisions.',
+    en: 'Google’s eight courses took me from cleaning and analysing data to presenting the results visually and using them to make decisions.',
   },
   {
     name: 'Python para Ciencia de Datos', titleEn: 'Python for Data Science', provider: 'Udemy',
     es: 'Análisis y procesamiento de datos con NumPy y pandas, junto con los fundamentos del aprendizaje automático y el aprendizaje profundo.',
-    en: 'Data analysis and processing with NumPy and pandas, alongside the foundations of machine learning and deep learning.',
+    en: 'I used NumPy and pandas to process and analyse data, and explored the basics of machine learning and deep learning.',
   },
   {
     name: 'Kubernetes: de principiante a experto', titleEn: 'Kubernetes from Beginner to Expert', provider: 'Udemy',
     es: 'En GRANTECAN estudié cómo orquestar contenedores y gestionar aplicaciones distribuidas para entender mejor la infraestructura del lago de datos del telescopio.',
-    en: 'At GRANTECAN, I studied container orchestration and distributed applications to better understand the infrastructure behind the telescope’s data lake.',
+    en: 'At GRANTECAN, I wanted to understand the infrastructure behind the telescope’s data lake. This course covered container orchestration and managing distributed applications.',
   },
   {
     name: 'Claude Code in Action', provider: 'Anthropic',
     es: 'Formación oficial sobre Claude Code y la configuración de agentes de programación, con gestión de contexto, herramientas, MCP, skills y hooks.',
-    en: 'Official training in Claude Code and configuring coding agents, covering context management, tools, MCP, skills and hooks.',
+    en: 'I learnt how to set up coding agents in Claude Code, manage their context and work with tools, MCP, skills and hooks.',
   },
 ];
 ---
@@ -84,7 +84,7 @@ const courses = [
   <div id="lab" hidden>
     <div class="notebook">
       <svg class="drawing" aria-hidden="true"><use href="#screen"/></svg>
-      <canvas tabindex="0" role="img" aria-label="Portátil 3D. Arrastra o usa las flechas para girar." data-aria-es="Portátil 3D. Arrastra o usa las flechas para girar." data-aria-en="3D laptop. Drag or use the arrow keys to rotate."></canvas>
+      <canvas tabindex="0" role="img" aria-label="Portátil 3D. Arrastra o usa las flechas para girar." data-aria-es="Portátil 3D. Arrastra o usa las flechas para girar." data-aria-en="Drag the laptop or use the arrow keys to rotate it."></canvas>
     </div>
     <div id="training">
       <svg class="rays" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">

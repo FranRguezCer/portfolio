@@ -18,15 +18,15 @@ const places: Place[] = [
     story: [
       {
         es: '¿Y si pudieras preguntarle al telescopio cómo fue la noche? En el Gran Telescopio Canarias participé en un piloto que permitía consultar por voz parte de su telemetría y ver la respuesta en una gráfica dentro de su gemelo digital.',
-        en: 'What if you could ask a telescope how the night went? At Gran Telescopio Canarias, I worked on a pilot that let staff ask about selected telemetry data by voice and see the answers as charts in the telescope’s digital twin.',
+        en: 'What if you could ask a telescope how its night went? At the Gran Telescopio Canarias, I helped build a prototype that let staff ask questions aloud about selected telemetry readings. The telescope’s digital twin displayed the answers as charts.',
       },
       {
         es: 'Para que esas gráficas tuvieran sentido, preparé los datos con PySpark y ayudé a recuperar parte del histórico que faltaba. También desarrollé la aplicación con la que Ciencia y Operaciones revisaban el tiempo de observación perdido por incidencias o mal tiempo.',
-        en: 'Behind those charts, I prepared the data with PySpark and helped fill gaps in the historical record. I also built the app that the Science and Operations teams used to review observing time lost to technical issues or bad weather.',
+        en: 'I used PySpark to prepare the data behind those charts and helped recover missing records. I also built an app that the science and operations teams used to track observing time lost to technical problems or bad weather.',
       },
       {
         es: 'Con el equipo de Administración, lideré el desarrollo de un asistente de IA que redujo aproximadamente a la mitad el trabajo manual de redactar licitaciones. La decisión final seguía en manos del equipo.',
-        en: 'Working with the administration team, I led the development of an AI assistant that roughly halved the manual work of drafting tender documents. The team kept the final say.',
+        en: 'I led the development of an AI assistant with the administration team. It cut the manual work of drafting tender documents by about half. The team still had the final say.',
       },
     ],
     links: [{ name: 'Gran Telescopio Canarias', url: 'https://www.gtc.iac.es/' }],
@@ -38,15 +38,15 @@ const places: Place[] = [
     story: [
       {
         es: '¿Qué relación había entre las mareas y el CO₂ volcánico en Puerto Naos? En el Cabildo analicé las mediciones con Python y R y encontré una correlación que ayudó a revisar el protocolo de habitabilidad tras la erupción.',
-        en: 'How did volcanic CO₂ levels in Puerto Naos vary with the tides? At the island council, I analysed the readings with Python and R. The correlation I found helped inform a review of the criteria for returning home after the eruption.',
+        en: 'Did volcanic CO₂ levels in Puerto Naos rise and fall with the tides? I analysed the readings in Python and R. La Palma’s island council used the correlation I found when reviewing the criteria for a safe return home after the eruption.',
       },
       {
         es: 'Creé un mapa de Puerto Naos para que Emergencias pudiera seguir los niveles de gas calle a calle. También automaticé los informes semanales y ahorré al equipo unas 12 horas al mes.',
-        en: 'I built a map of Puerto Naos so the emergency team could track gas levels street by street. I also automated weekly reports, saving the team about 12 hours a month.',
+        en: 'I built a map so the emergency response team could track gas levels street by street in Puerto Naos. Automating the weekly reports saved the team about 12 hours a month.',
       },
       {
         es: 'Recuperé más de tres millones de registros para que Meteo La Palma pudiera mostrar datos desde 2016. Para La Palma Smart Island preparé un prototipo en PostgreSQL para organizar la información que se guardaba en hojas de cálculo.',
-        en: 'I restored over three million weather records for Meteo La Palma, extending its archive back to 2016. For La Palma Smart Island, I built a PostgreSQL prototype to show how the team could organise data stored in spreadsheets.',
+        en: 'I recovered over three million records so Meteo La Palma could show weather data going back to 2016. For La Palma Smart Island, I built a prototype database in PostgreSQL to bring together data the team kept in spreadsheets.',
       },
     ],
     links: [
@@ -56,26 +56,26 @@ const places: Place[] = [
   },
   {
     id: 'physics', stage: 6, icon: 'cap', ...anchieta,
-    location: 'Campus de Anchieta', name: 'Universidad de La Laguna',
+    location: 'Campus de Anchieta', locationEn: 'Anchieta Campus', name: 'Universidad de La Laguna',
     role: 'Grado en Física', roleEn: 'BSc in Physics', dates: { es: 'Graduación en 2021', en: 'Graduated in 2021' },
     story: [
       {
         es: 'En la Facultad de Ciencias aprendí a pasar de una pregunta a una medición. En Técnicas Astrofísicas planifiqué observaciones con el telescopio IAC80, en el Teide, y aprendí a corregir y alinear imágenes astronómicas.',
-        en: 'At the Faculty of Science, I learned to turn a question into something I could measure. In my astrophysics course, I planned observations with the IAC80 telescope on Mount Teide and learned to correct and align astronomical images.',
+        en: 'At the Faculty of Science, I learnt to turn a question into something I could measure. In astrophysics classes, I planned observations with the IAC80 telescope at Teide Observatory and practised correcting and aligning astronomical images.',
       },
       {
         es: 'En La Laguna escribí mis primeros scripts en Python. Me gustaba poder probar una idea, cambiar unas líneas y ver qué pasaba. Seguí experimentando incluso después de terminar la carrera.',
-        en: 'I wrote my first Python scripts in La Laguna. I loved being able to test an idea, change a few lines and see what happened. I kept experimenting long after graduation.',
+        en: 'La Laguna was also where I first tried Python. I loved how quickly I could test an idea, change a few lines of code and see what happened. I kept experimenting long after graduation.',
       },
       {
         es: 'A veces me tocaba a mí explicar el porqué de las cosas. Mientras estudiaba, daba clases particulares de física, matemáticas y química a estudiantes de secundaria.',
-        en: 'Sometimes I was the one answering the “why” questions. Alongside my degree, I tutored secondary school students in physics, maths and chemistry.',
+        en: 'Sometimes it was my turn to explain why. While I was studying, I tutored secondary school pupils in physics, maths and chemistry.',
       },
     ],
     project: {
-      title: { es: 'TFG · El detector de EMIR', en: 'Undergraduate thesis · The EMIR detector' },
+      title: { es: 'TFG · El detector de EMIR', en: 'Final-year project · The EMIR detector' },
       es: '¿Qué parte de la señal venía del propio detector? Analicé con Python imágenes del instrumento infrarrojo EMIR para caracterizar las propiedades del detector en el marco de su calibración fotométrica.',
-      en: 'How much of the signal came from the detector itself? I used Python to analyse images from EMIR, an infrared instrument, and characterise the detector’s properties as part of its photometric calibration.',
+      en: 'How much of the signal came from the detector itself? I used Python to analyse images from EMIR, an infrared instrument. This helped me characterise the detector as part of the photometric calibration.',
     },
     links: [{ name: 'Facultad de Ciencias · ULL', en: 'Faculty of Science · ULL', url: 'https://www.ull.es/centros/facultad-ciencias/' }],
   },
@@ -87,19 +87,19 @@ const places: Place[] = [
     story: [
       {
         es: 'La física me había enseñado a construir modelos, contrastarlos con datos y entender sus límites. Quería aplicar esa forma de pensar al software. Desde La Palma estudié a distancia cómo visualizar datos y desarrollar modelos de aprendizaje automático.',
-        en: 'Physics taught me to build models, test them against data and understand their limits. I wanted to bring that way of thinking to software. Studying online from La Palma, I learned to visualise data and build machine learning models.',
+        en: 'Physics taught me to build models, test them against data and understand their limits. I wanted to apply that same approach to writing software. I studied online from La Palma, learning to visualise data and build machine learning models.',
       },
       {
         es: 'Mientras trabajaba en el Cabildo de La Palma, desarrollé mi trabajo final y terminé el máster. Esta vez, las preguntas venían de una sala de conciertos.',
-        en: 'I worked on my thesis and finished the degree while working at the Cabildo de La Palma. This time, the questions came from a concert hall.',
+        en: 'I wrote my thesis and finished the degree while working for the Cabildo de La Palma. This time, the questions came from a concert hall.',
       },
     ],
     project: {
       title: { es: 'TFM · Filarmonía de Madrid', en: 'Master’s thesis · Filarmonía de Madrid' },
       es: '¿Cuántas entradas se venderían y qué públicos acudían a los conciertos? Con datos reales de taquilla, comparé métodos de previsión de ventas y segmentación de audiencias mediante series temporales y técnicas de agrupamiento.',
-      en: 'How many tickets would sell, and who was coming to the concerts? Using real box office data, I compared sales forecasting and audience segmentation methods through time series analysis and clustering.',
+      en: 'How many tickets would each concert sell? Who would be in the audience? I used box office data from Filarmonía de Madrid to compare time series models for forecasting ticket sales. I also compared clustering methods to identify distinct groups of concertgoers.',
     },
-    links: [{ name: 'Máster en Ciencia de Datos · UOC', en: 'Data Science master’s degree · UOC', url: 'https://www.uoc.edu/es/estudios/masters/master-universitario-data-science' }],
+    links: [{ name: 'Máster en Ciencia de Datos · UOC', en: 'MSc in Data Science · UOC', url: 'https://www.uoc.edu/es/estudios/masters/master-universitario-data-science' }],
   },
 ];
 ---
@@ -114,7 +114,7 @@ const places: Place[] = [
   <symbol id="cap" viewBox="0 0 64 64"><path d="M5 26 32 13 59 26 32 39Z M16 32v12q16 12 32 0V32M56 28v16"/></symbol>
   <symbol id="screen" viewBox="0 0 64 64"><path d="M10 44V16h44v28M4 44h56l-4 5H8Z M28 24l-6 6 6 6m8-12 6 6-6 6"/></symbol>
 </svg>
-<div id="work-map" hidden inert role="group" aria-label="Lugares interactivos" data-aria-es="Lugares interactivos" data-aria-en="Interactive places">
+<div id="work-map" hidden inert role="group" aria-label="Lugares interactivos" data-aria-es="Lugares interactivos" data-aria-en="Explore the map">
   <div class="work-heading">
     <h2 data-es="De la costa a las estrellas" data-en="From the coast to the stars">De la costa a las estrellas</h2>
   </div>
@@ -165,7 +165,7 @@ const places: Place[] = [
         <footer>
           {place.links.map(link => <a href={link.url} target="_blank" rel="noopener noreferrer"><span data-es={link.name} data-en={link.en ?? link.name}>{link.name}</span><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#external"/></svg></a>)}
         </footer>
-        <button type="button" class="back-map" data-es="Volver al mapa" data-en="Back to the map">Volver al mapa</button>
+        <button type="button" class="back-map" data-es="Volver al mapa" data-en="Back to map">Volver al mapa</button>
       </article>
     ))}
   </div>

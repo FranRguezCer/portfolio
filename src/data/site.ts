@@ -25,11 +25,11 @@ export const STR: Str = {
     heroLine2: 'for privacy-sensitive operations.',
     manifest: 'Data engineering, generative and agentic AI, and local LLM infrastructure built for privacy-sensitive operations.',
     heroCta: 'Let’s talk',
-    cta: { work: 'See past cases', cv: 'View CV', contact: 'Get in touch' },
-    sections: { work: 'Selected work', otherLines: 'Other lines of work', experience: 'Experience', publication: 'Selected Publication', education: 'Education', stack: 'Stack', contact: 'Contact' },
+    cta: { work: 'View past projects', cv: 'View CV', contact: 'Get in touch' },
+    sections: { work: 'Selected work', otherLines: 'Other lines of work', experience: 'Experience', publication: 'Selected publication', education: 'Education', stack: 'Stack', contact: 'Contact' },
     sectionSubs: {
-      work: 'Recent selected works',
-      otherLines: 'Transversal contributions',
+      work: 'Recent projects',
+      otherLines: 'Work across teams',
       experience: 'Data, AI & teaching',
       publication: 'Research and operational practice',
       education: 'MSc Data Science · BSc Physics',
@@ -45,7 +45,7 @@ export const STR: Str = {
     typeLbl: 'Domain',
     expSub: 'Selected experience and education',
     fmt: { present: 'Present' },
-    privateNote: 'Recent work runs on private corporate infrastructure.',
+    privateNote: 'My recent projects run on the organisation’s own servers.',
   },
   es: {
     nav: { home: 'Inicio', work: 'Trabajo', stack: 'Stack', experience: 'Experiencia', publication: 'Publicación', education: 'Formación', contact: 'Contacto' },
@@ -92,16 +92,16 @@ export const WORK_INTRO: Bilingual<WorkIntroEntry> = {
 export const WORK: WorkCase[] = [
   {
     id: '01', slug: 'agentic-tender-assistant',
-    title: { en: 'Agentic Tender Assistant', es: 'Asistente agéntico para licitaciones' },
+    title: { en: 'AI assistant for drafting tenders', es: 'Asistente agéntico para licitaciones' },
     domain: { en: 'Agentic RAG', es: 'RAG agéntico' },
-    oneLiner: { en: 'A local, traceable assistant that supports the review and drafting of technical and administrative tender specifications.', es: 'Un asistente local y trazable que facilita la revisión y redacción de especificaciones técnicas y administrativas de licitaciones.' },
+    oneLiner: { en: 'The assistant runs locally and helps staff review and draft technical and administrative specifications for tenders. They can trace its suggestions back to the original documents.', es: 'Un asistente local y trazable que facilita la revisión y redacción de especificaciones técnicas y administrativas de licitaciones.' },
     sections: {
       en: [
-        { key: 'problem', title: 'Problem', paragraphs: ['Tender work required technical teams to inspect long, regulated documents and repeatedly reconcile requirements with internal knowledge.'] },
-        { key: 'work', title: 'What I did', paragraphs: ['Developed an agentic RAG assistant over internal documentation to review incoming specifications and assist with drafting new technical and administrative tender documents.'] },
-        { key: 'approach', title: 'Architecture / Technical approach', paragraphs: ['Combined local LLMs, embeddings and vector retrieval with an agent graph. Deterministic code handles retrieval, templates, tables and validations; the model is limited to bounded language tasks where ambiguity requires it.'] },
-        { key: 'impact', title: 'Impact', paragraphs: ['Reduced manual effort by about 50% while grounding outputs in internal sources and preserving traceability.'] },
-        { key: 'decisions', title: 'Design decisions', paragraphs: ['Runs fully on-premises, with no external LLM API dependency or exposure of sensitive documentation.', 'Human review remains part of the workflow; the assistant supports analysis and drafting rather than making procurement decisions.'] },
+        { key: 'problem', title: 'The challenge', paragraphs: ['Each tender meant reading through lengthy documents, checking the rules and comparing the requirements with our internal guidance. The team had to repeat much of that work for every tender.'] },
+        { key: 'work', title: 'What I did', paragraphs: ['I built an assistant that searches our own documents to help staff review the specifications they receive and draft new ones. It uses agents and retrieval-augmented generation (RAG) to draw on the relevant passages.'] },
+        { key: 'approach', title: 'How it works', paragraphs: ['I used LangGraph to coordinate the agents and combined local language models with embeddings and vector search. The code retrieves documents, fills in templates, handles tables and runs checks. The model handles specific language tasks where the wording is ambiguous.'] },
+        { key: 'impact', title: 'Impact', paragraphs: ['The assistant reduced manual effort by about 50%. Reviewers could still trace each suggestion back to its source.'] },
+        { key: 'decisions', title: 'Design decisions', paragraphs: ['The whole system runs on site. Sensitive documents stay on the internal network, and the assistant needs no external language model API.', 'Staff review the assistant’s analysis and drafts. They make all procurement decisions.'] },
       ],
       es: [
         { key: 'problem', title: 'Problema', paragraphs: ['El trabajo con licitaciones exigía revisar documentación extensa y regulada, y contrastar repetidamente los requisitos con el conocimiento interno.'] },
@@ -115,16 +115,16 @@ export const WORK: WorkCase[] = [
   },
   {
     id: '02', slug: 'deltalake',
-    title: { en: 'On-premises Data Lake Platform', es: 'Plataforma de data lake on-premises' },
+    title: { en: 'An on-site data lake for telescope operations', es: 'Plataforma de data lake on-premises' },
     domain: { en: 'Data engineering', es: 'Ingeniería de datos' },
-    oneLiner: { en: 'PySpark ETL contributions within an existing on-premises platform organised around medallion layers and separated compute and storage.', es: 'Contribuciones a pipelines ETL con PySpark dentro de una plataforma on-premises existente, organizada en capas medallion y con cómputo y almacenamiento separados.' },
+    oneLiner: { en: 'I worked on the PySpark pipelines behind the telescope’s data lake, helping recover missing records and prepare data for analysis.', es: 'Contribuciones a pipelines ETL con PySpark dentro de una plataforma on-premises existente, organizada en capas medallion y con cómputo y almacenamiento separados.' },
     sections: {
       en: [
-        { key: 'problem', title: 'Problem', paragraphs: ['Operational data was spread across systems and teams, making cross-source analysis slow and leaving gaps in the analytical record.'] },
-        { key: 'work', title: 'What I did', paragraphs: ['Contributed to PySpark ETL pipelines within the existing corporate on-premises data lake, filling gaps spanning several months and producing clean, normalized and aggregated datasets. Working on those pipelines required understanding how the platform’s medallion layers and separate compute and storage were organised.'] },
-        { key: 'approach', title: 'Architecture / Technical approach', paragraphs: ['Worked within an existing bronze, silver and gold medallion architecture over Apache Ozone, with Apache Iceberg tables, Kafka and Debezium for supported change-data-capture flows, Trino for querying, and OpenMetadata for governance and discovery. Most supported source onboarding followed reusable pipeline patterns and configuration, with engineering work retained for exceptional integrations.', '“Deltalake” was the platform’s internal name; it did not refer to Databricks Delta Lake.'] },
-        { key: 'impact', title: 'Impact', paragraphs: ['My pipeline contributions recovered several months of missing data and helped reduce the time needed to derive insights by about 40%.'] },
-        { key: 'decisions', title: 'Design decisions', paragraphs: ['The existing platform separated compute, storage and metadata so it could evolve on-premises without coupling the data model to a single processing engine.', 'For my contributions, I followed its repeatable ingestion patterns and treated unusual sources as explicit engineering work rather than assuming every source was configuration-only.'] },
+        { key: 'problem', title: 'The challenge', paragraphs: ['Different teams kept operational data in separate systems. Comparing records across those systems took time, and some periods were missing from the data available for analysis.'] },
+        { key: 'work', title: 'What I did', paragraphs: ['I first had to understand how data moved through the existing platform and how it kept processing separate from storage. I then worked on the PySpark ETL pipelines to fill gaps spanning several months and to clean, standardise and aggregate the data.'] },
+        { key: 'approach', title: 'How it works', paragraphs: ['The platform used a medallion architecture, with bronze, silver and gold layers stored in Apache Iceberg tables on Apache Ozone. For sources that supported change data capture, Kafka and Debezium tracked updates. Teams used Trino to query the data and OpenMetadata to find and manage it.', 'We called the platform “Deltalake” internally. The name was unrelated to Databricks Delta Lake.'] },
+        { key: 'impact', title: 'Impact', paragraphs: ['My work helped recover several months of missing data and cut the time needed to turn raw data into useful findings by about 40%.'] },
+        { key: 'decisions', title: 'Design decisions', paragraphs: ['The platform kept compute, storage and metadata separate. That gave the team room to change processing engines while keeping the same data model and running everything on site.', 'I reused the platform’s existing ingestion patterns. For most sources, a configuration change was enough. Others needed custom integration work.'] },
       ],
       es: [
         { key: 'problem', title: 'Problema', paragraphs: ['Los datos operacionales estaban repartidos entre sistemas y equipos, lo que ralentizaba el análisis entre fuentes y dejaba lagunas en el histórico analítico.'] },
@@ -138,16 +138,16 @@ export const WORK: WorkCase[] = [
   },
   {
     id: '03', slug: 'operational-procedures',
-    title: { en: 'COMET: Human-in-the-loop Operational Platform', es: 'COMET: plataforma operacional human-in-the-loop' },
+    title: { en: 'COMET for telescope operations', es: 'COMET: plataforma operacional human-in-the-loop' },
     domain: { en: 'Operational intelligence', es: 'Inteligencia operacional' },
-    oneLiner: { en: 'A controlled platform for digital SOPs and runbooks, combining guided execution, auditability and human-validated AI assistance.', es: 'Una plataforma controlada para SOPs y runbooks digitales que combina ejecución guiada, auditabilidad y asistencia de IA validada por personas.' },
+    oneLiner: { en: 'COMET guides operators through procedures, records each step and lets them review AI suggestions before acting on them.', es: 'Una plataforma controlada para SOPs y runbooks digitales que combina ejecución guiada, auditabilidad y asistencia de IA validada por personas.' },
     sections: {
       en: [
-        { key: 'problem', title: 'Problem', paragraphs: ['Critical operating procedures were distributed across documents and tacit knowledge, increasing cognitive load and making consistent execution and review difficult.'] },
-        { key: 'work', title: 'What I did', paragraphs: ['Led the development of COMET to model, publish and execute digital SOPs and runbooks through separate authoring and operator experiences.'] },
-        { key: 'approach', title: 'Architecture / Technical approach', paragraphs: ['Combined versioned procedures, role-aware access, execution records and auditable state transitions with guardrailed AI-assisted workflows.'] },
-        { key: 'impact', title: 'Impact', paragraphs: ['Unified procedure drafting, publication, guided execution and audit while reducing operator cognitive load and preserving an inspectable operational record.'] },
-        { key: 'decisions', title: 'Design decisions', paragraphs: ['AI suggestions are constrained by guardrails and require human validation. The final operational decision remains under explicit human control.', 'Versioning and auditability are first-class properties so changes to instructions and each execution can be reviewed.'] },
+        { key: 'problem', title: 'The challenge', paragraphs: ['Some critical instructions were scattered across documents. Others relied on what experienced operators knew by heart. That left a lot to remember and made it hard to follow the same steps every time or check what had happened afterwards.'] },
+        { key: 'work', title: 'What I did', paragraphs: ['I led the development of COMET. We built one interface for authors to write and publish standard operating procedures and runbooks, and another for operators to follow them step by step.'] },
+        { key: 'approach', title: 'How it works', paragraphs: ['COMET keeps a history of each procedure and controls access by role. It records each run, including changes in status, so reviewers can retrace the steps. Built-in checks limit what the AI can suggest.'] },
+        { key: 'impact', title: 'Impact', paragraphs: ['Teams could write, publish, follow and audit procedures in one place. Operators had less to keep in mind during a run and a clear record to refer to afterwards.'] },
+        { key: 'decisions', title: 'Design decisions', paragraphs: ['Operators must check every AI suggestion before acting on it. The final decision is always theirs.', 'We kept a version history and an audit trail so reviewers could see both the instructions in force at the time and the steps the operator took.'] },
       ],
       es: [
         { key: 'problem', title: 'Problema', paragraphs: ['Los procedimientos operacionales críticos estaban distribuidos entre documentos y conocimiento tácito, aumentando la carga cognitiva y dificultando su ejecución y revisión consistentes.'] },

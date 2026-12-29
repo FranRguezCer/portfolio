@@ -12,14 +12,14 @@ const stops = [
   { es: 'España', en: 'Spain' },
   { es: 'Islas Canarias', en: 'Canary Islands' },
   { es: 'La Palma', en: 'La Palma' },
-  { es: 'Mi experiencia', en: 'My experience' },
+  { es: 'Mi experiencia', en: 'Work experience' },
   { es: 'Formación académica', en: 'Education' },
   { es: 'Física · ULL', en: 'Physics · ULL' },
-  { es: 'Conexión con Barcelona', en: 'Connecting to Barcelona' },
+  { es: 'Conexión con Barcelona', en: 'From La Palma to Barcelona' },
   { es: 'Ciencia de Datos · UOC', en: 'Data Science · UOC' },
-  { es: 'Formación complementaria', en: 'Further training' },
+  { es: 'Formación complementaria', en: 'Courses' },
   { es: 'Contacto', en: 'Contact' },
-  { es: 'Despedida y CV', en: 'Farewell and CV' },
+  { es: 'Despedida y CV', en: 'Final stop · My CV' },
 ];
 ---
 <!doctype html>
@@ -65,7 +65,7 @@ const stops = [
               {i === 0 && <>
                 <h1 data-es="Hola" data-en="Hello">Hola</h1>
                 <p class="intro">
-                  <span data-es="Si buscas mi CV, pulsa" data-en="You can view my CV">Si buscas mi CV, pulsa</span>{' '}
+                  <span data-es="Si buscas mi CV, pulsa" data-en="You can read my CV">Si buscas mi CV, pulsa</span>{' '}
                   <button class="intro-cv" type="button" aria-haspopup="dialog" aria-controls="resume"
                     aria-label="Aquí puedes ver mi CV" data-aria-es="Aquí puedes ver mi CV" data-aria-en="View my CV here">
                     <span data-es="aquí" data-en="here">aquí</span>
@@ -74,17 +74,17 @@ const stops = [
                   <strong class="intro-story" data-es="Si quieres conocerme sigue bajando" data-en="Keep scrolling to get to know me">Si quieres conocerme sigue bajando</strong>
                 </p>
               </>}
-              {i === 1 && <h2 data-es="Si te lo cuento es más entretenido" data-en="It’s more fun if I tell you the story">Si te lo cuento es más entretenido</h2>}
+              {i === 1 && <h2 data-es="Si te lo cuento es más entretenido" data-en="The story behind my CV is more fun">Si te lo cuento es más entretenido</h2>}
               {i === 2 && <>
                 <h2 data-es="Ya casi hemos llegado" data-en="We’re almost there">Ya casi hemos llegado</h2>
                 <p id="broadcast">
                   <span id="mainland-time"></span>
-                  <strong data-es="una hora menos en Canarias" data-en="one hour earlier in the Canaries">una hora menos en Canarias</strong>
+                  <strong data-es="una hora menos en Canarias" data-en="an hour earlier in the Canary Islands">una hora menos en Canarias</strong>
                 </p>
               </>}
               {i === 3 && <>
                 <h2 data-es="Aquí nací y crecí" data-en="I was born and raised here">Aquí nací y crecí</h2>
-                <p class="subtitle" data-es="¡Qué suerte vivir aquí!" data-en="I feel lucky to call this place home.">¡Qué suerte vivir aquí!</p>
+                <p class="subtitle" data-es="¡Qué suerte vivir aquí!" data-en="I’m lucky to call this island home.">¡Qué suerte vivir aquí!</p>
               </>}
             </section>
           ))}
@@ -115,11 +115,11 @@ const stops = [
             <span class="arrow"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3.5v16m-6.5-6.4 6.5 6.5 6.5-6.5"/></svg></span>
             <span class="go" data-es="Haz scroll para explorar" data-en="Scroll to explore">Haz scroll para explorar</span>
             <span class="swipe" data-es="Desliza" data-en="Swipe up">Desliza</span>
-            <span class="explore" data-es="Explorar mi experiencia" data-en="Explore my experience">Explorar mi experiencia</span>
+            <span class="explore" data-es="Explorar mi experiencia" data-en="Explore my work">Explorar mi experiencia</span>
             <span class="study-next" data-es="Mi formación" data-en="My education">Mi formación</span>
             <span class="back" data-es="Volver al inicio" data-en="Back to the start">Volver al inicio</span>
           </button>
-          <nav aria-label="Etapas del viaje" data-aria-es="Etapas del viaje" data-aria-en="Journey stops">
+          <nav aria-label="Etapas del viaje" data-aria-es="Etapas del viaje" data-aria-en="Stops along the way">
             <output id="step" aria-hidden="true">01</output>
             <div class="steps">
               {stops.map((stop,i) => (
@@ -145,12 +145,12 @@ const stops = [
     <dialog aria-labelledby="credits">
       <form method="dialog"><button aria-label="Cerrar" data-aria-es="Cerrar" data-aria-en="Close">×</button></form>
       <h2 id="credits" data-es="Créditos" data-en="Credits">Créditos</h2>
-      <p data-es="La luz sigue el ciclo solar. Las nubes y las luces urbanas son una representación artística con imágenes de archivo." data-en="Lighting follows the solar cycle. Clouds and city lights are an artistic rendering based on archive imagery.">La luz sigue el ciclo solar. Las nubes y las luces urbanas son una representación artística con imágenes de archivo.</p>
+      <p data-es="La luz sigue el ciclo solar. Las nubes y las luces urbanas son una representación artística con imágenes de archivo." data-en="The light changes with the time of day. I used archive imagery to recreate the clouds and city lights.">La luz sigue el ciclo solar. Las nubes y las luces urbanas son una representación artística con imágenes de archivo.</p>
       <ul>
         <li><a href="https://www.earthdata.nasa.gov/eosdis/science-system-description/eosdis-components/gibs">NASA GIBS</a> · Blue Marble, VIIRS City Lights &amp; Black Marble.</li>
-        <li><a href="https://science.nasa.gov/svs/cgi-moon-kit/">CGI Moon Kit</a> · NASA/GSFC, Arizona State University, MIT · LRO/LROC &amp; LOLA. <span data-es="Órbita ilustrativa, sin escala real." data-en="Illustrative orbit, not to scale.">Órbita ilustrativa, sin escala real.</span></li>
+        <li><a href="https://science.nasa.gov/svs/cgi-moon-kit/">CGI Moon Kit</a> · NASA/GSFC, Arizona State University, MIT · LRO/LROC &amp; LOLA. <span data-es="Órbita ilustrativa, sin escala real." data-en="The Moon’s orbit is not drawn to scale.">Órbita ilustrativa, sin escala real.</span></li>
         <li><a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a> · Earth Clouds · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</li>
-        <li><span data-es="Elaborado a partir del servicio WMS PNOA-MA del" data-en="Derived from the PNOA-MA WMS service of">Elaborado a partir del servicio WMS PNOA-MA del</span> <a href="https://www.ign.es/">IGN</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</li>
+        <li><span data-es="Elaborado a partir del servicio WMS PNOA-MA del" data-en="PNOA-MA imagery via WMS from">Elaborado a partir del servicio WMS PNOA-MA del</span> <a href="https://www.ign.es/">IGN</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</li>
         <li><a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Mapzen Terrain Tiles</a> · AWS Open Data, 2026. EU-DEM (Copernicus, European Union), SRTM &amp; GMTED2010 (USGS), ETOPO1 (NOAA).</li>
         <li><a href="https://open-meteo.com/">Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</li>
         <li><span data-es="Ubicación de los hitos" data-en="Landmark locations">Ubicación de los hitos</span> · <a href="https://www.gtc.iac.es/gtc/gtc_es.php">GTC</a> · <a href="https://www.openstreetmap.org/node/12921736753">© OpenStreetMap contributors</a>.</li>
