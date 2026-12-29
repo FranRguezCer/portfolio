@@ -41,12 +41,14 @@
   grid-area: 1 / 2 / 3;
   max-height: 100%;
   min-height: 0;
+  min-width: 0;
+  overflow-x: hidden;
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: #697f9f transparent;
   opacity: var(--courses);
 }
-.idea { border-top: 1px solid #b2d8ff47; }
+.idea { border-top: 1px solid #b2d8ff47; overflow-wrap: anywhere; }
 .idea:last-child { border-bottom: 1px solid #b2d8ff47; }
 .idea button {
   width: 100%;
@@ -64,7 +66,8 @@
 .idea .open-plus { flex: none; margin-left: auto; font-size: 1.15em; color: var(--sky); border: 0; background: none; }
 .idea button:is(:hover, :focus-visible, [aria-expanded=true]) { color: var(--sky); }
 .idea button:focus-visible { outline-offset: -2px; }
-.idea button[aria-expanded=true] .open-plus { transform: rotate(45deg); }
+.idea .open-plus::before { content: '+'; }
+.idea button[aria-expanded=true] .open-plus::before { content: '×'; }
 .idea p {
   padding: 0 1.3em 1em 0;
   font-size: clamp(15px, 1.16vw, 20px);
@@ -81,7 +84,7 @@
   }
   .lab-intro { text-align: center; }
   .lab-intro h2 { font-size: min(8.4vw, 5vh); }
-  .lab-intro p { margin: .65em auto 0; max-width: 42ch; font-size: clamp(14px, 2.1vh, 22px); text-wrap: balance; }
+  .lab-intro p { margin: .65em auto 0; max-width: 42ch; font-size: clamp(14px, min(4vw, 2vh), 20px); text-wrap: pretty; }
   .notebook { max-height: 33dvh; }
   #training { grid-area: auto; width: min(100%, 560px); }
   .idea button { font-size: clamp(15px, 2.2vh, 22px); padding-block: .46em; }

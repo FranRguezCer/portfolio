@@ -1,26 +1,41 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
+import Favicon from '../components/Favicon.astro';
+import '../styles/fonts.css';
+import { navegacion } from '../data/viaje';
+const base = import.meta.env.BASE_URL;
 ---
-<BaseLayout title="404 · Francisco Rodríguez" description="Página no encontrada" route="404">
-  <div class="container missing">
-    <div>
-      <h1 data-es="Esta página no existe" data-en="Page not found">Esta página no existe</h1>
-      <p class="lead" data-es="Error 404. Puedes retomar el viaje desde La Palma o volver al inicio." data-en="Error 404. You can pick up the journey on La Palma or start again.">Error 404. Puedes retomar el viaje desde La Palma o volver al inicio.</p>
-      <div class="links">
-        <a href={import.meta.env.BASE_URL + '#experiencia'} data-es="Ir a La Palma" data-en="Go to La Palma">Ir a La Palma</a>
-        <a href={import.meta.env.BASE_URL} data-es="Volver al inicio" data-en="Back to the start">Volver al inicio</a>
-      </div>
-    </div>
-    <img src={import.meta.env.BASE_URL + 'orbit/palma.webp'} alt="" />
-  </div>
-</BaseLayout>
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>404 · Francisco Rodríguez</title>
+    <Favicon />
+  </head>
+  <body>
+    <main>
+      <p>404 · Francisco Rodríguez</p>
+      <h1 data-es="Esta página ya no está disponible" data-en="This page is no longer available">Esta página ya no está disponible</h1>
+      <a href={base + '#experiencia'} data-es={navegacion.experiencia.es} data-en={navegacion.experiencia.en}>{navegacion.experiencia.es}</a>
+      <a href={base} data-es={navegacion.volver.es} data-en={navegacion.volver.en}>{navegacion.volver.es}</a>
+    </main>
+    <script>
+      import '../scripts/lang';
+    </script>
+  </body>
+</html>
 <style>
-  .missing { display: flex; align-items: center; gap: 6vw; padding-block: 8vh; }
-  .links { display: flex; flex-wrap: wrap; gap: .5em 2em; }
-  .links a { padding-block: .8em; }
-  img { width: 43%; mask-image: radial-gradient(ellipse, black 44%, transparent 70%); }
-  @media (max-width: 740px) {
-    .missing { flex-direction: column-reverse; gap: 0; padding-block: 3vh; }
-    img { width: min(80%, 300px); }
+  body {
+    background: var(--space);
+    color: #f9fbff;
+    margin: 0;
+    font: 1.125rem var(--sans);
+    display: grid;
+    place-items: center;
+    min-height: 100svh;
   }
+  main { padding: 2rem; }
+  h1 { font-size: clamp(2rem, 6vw, 5rem); max-width: 16ch; line-height: 1.05; letter-spacing: -.04em; }
+  a { color: var(--sky); display: inline-block; padding: .8em 0; margin-right: 1.25em; text-underline-offset: .3em; }
 </style>

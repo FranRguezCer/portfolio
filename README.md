@@ -1,53 +1,57 @@
-# Portfolio: Francisco Rodríguez
+# Portfolio de Francisco Rodríguez
 
-Personal portfolio site. Public companion to my CV.
+[Web pública](https://franrguezcer.github.io/portfolio/) · [Vista local de edición](http://127.0.0.1:4321/portfolio/) · [Revisión de diseño](AUDITORIA-DISENO.md)
 
-Live at https://franrguezcer.github.io/portfolio/
+El portfolio recorre doce etapas con desplazamiento nativo, globo y miniaturas 3D. Si falta WebGL se muestran mapas e ilustraciones. Los detalles profesionales se consultan en las fichas del mapa y en los PDF del CV.
 
-## Stack
+## Cómo editar el viaje
 
-- Astro 5, deployed to GitHub Pages.
-- Three.js for the scroll-driven journey, with static maps when WebGL is unavailable.
-- Plain CSS with local Hanken Grotesk and Geist Mono fonts.
-- TypeScript (strict) for the runtime scripts and the bilingual data module.
+Abre [src/data/viaje.ts](src/data/viaje.ts). Busca el bloque de la tabla y cambia el texto entre comillas. `es` corresponde al español y `en` al inglés. Guarda el archivo con el servidor de desarrollo abierto y usa los enlaces de la tabla para revisar cada parada directamente. Prueba después el selector ES/EN.
 
-## Structure
+| Etapa en el servidor local | Bloque editable | Contenido |
+| --- | --- | --- |
+| [01 · Tierra](http://127.0.0.1:4321/portfolio/#inicio) | `inicio` | Saludo, prefijo, enlace al CV y pregunta final |
+| [02 · España](http://127.0.0.1:4321/portfolio/#espana) | `peninsula` | Trayecto al suroeste |
+| [03 · Canarias](http://127.0.0.1:4321/portfolio/#canarias) | `canarias` | Título y frase que sigue a la hora peninsular |
+| [04 · La Palma](http://127.0.0.1:4321/portfolio/#lapalma) | `palma` | Título, subtítulo y nombre de la ciudad |
+| [05 · Experiencia](http://127.0.0.1:4321/portfolio/#experiencia) | `experiencia`, `grantecan`, `cabildo` | Título del mapa y fichas de los dos lugares |
+| [06 · Tenerife](http://127.0.0.1:4321/portfolio/#formacion) | `estudios[0]` | Viaje de La Palma a Tenerife |
+| [07 · Física](http://127.0.0.1:4321/portfolio/#ull) | `estudios[1]`, `ull` | Grado, ficha y TFG |
+| [08 · Barcelona](http://127.0.0.1:4321/portfolio/#barcelona) | `estudios[2]` | Conexión con Barcelona |
+| [09 · Ciencia de Datos](http://127.0.0.1:4321/portfolio/#uoc) | `estudios[3]`, `uoc` | Máster, ficha y TFM |
+| [10 · Cursos](http://127.0.0.1:4321/portfolio/#cursos) | `tituloCursos`, `introCursos`, `cursos` | Título, introducción y cinco desplegables |
+| [11 · Contacto](http://127.0.0.1:4321/portfolio/#contacto) | `contacto` | Invitación, correo, LinkedIn y GitHub |
+| [12 · Despedida](http://127.0.0.1:4321/portfolio/#cv) | `despedida`, `verCV`, `descargarCV` | Mensaje de cierre, Luna y descarga |
 
-```
-src/
-├── data/         # site.ts (content), types.ts (interfaces)
-├── layouts/      # BaseLayout.astro for projects and the 404
-├── components/   # IslandWork, Education, Finale, Navbar, Footer
-├── scripts/      # orbit/*, theme, lang, a11y, backToTop
-├── styles/       # orbit.css and chapter styles, global.css for reading pages
-└── pages/        # index, work/[slug], 404
+- Los nombres del índice están en `etapas` y los botones inferiores en `navegacion`. Conserva los valores de `slug`, el orden de las etapas y los identificadores `target` para que sigan coincidiendo con el recorrido y los diálogos.
+- En las cuatro fichas, cada elemento de `story` representa un párrafo. `dates` contiene las fechas, `role` y `roleEn` el cargo o titulación, y `links` los enlaces externos. El campo `project` de las dos universidades contiene el TFG o TFM.
+- En `estudios`, el primer elemento es `[0]`. Edita `title`, `intro` y, si existe, el texto de `action`. En `cursos`, edita `name`, `provider` y las descripciones `es` y `en`. Añade `titleEn` si el nombre cambia en inglés.
+- Si una frase incluye una comilla simple recta, usa comillas dobles para delimitarla o escribe el apóstrofo tipográfico `’`.
+- Para actualizar el CV, sustituye [el PDF en español](public/cv/Francisco_Rodriguez_CV_es.pdf) y [el PDF en inglés](public/cv/Francisco_Rodriguez_CV_en.pdf) sin cambiar los nombres. El enlace inicial y la Luna usan esos archivos. La vista previa muestra la primera página y la descarga incluye el documento completo.
 
-public/
-├── orbit/        # maps, textures and fallback images
-├── cv/           # Francisco_Rodriguez_CV_{en,es}.pdf
-├── icons/        # local stack SVGs (mask-image)
-└── img/          # favicons, OG image, banner
-```
+## Otros textos y ajustes
 
-Journey copy lives in `src/pages/index.astro` and its components. Project descriptions live in `src/data/site.ts`.
+| Archivo | Qué controla |
+| --- | --- |
+| [index.astro](src/pages/index.astro) | Título de pestaña, descripción, firma, selector de idioma y créditos |
+| [local.ts](src/scripts/orbit/local.ts) | Frases del reloj, previsión y humedad. Las coordenadas de la estación se definen en [view.ts](src/scripts/orbit/view.ts) |
+| [IslandWork.astro](src/components/IslandWork.astro) | Controles de los modelos y botón para volver al mapa |
+| [Education.astro](src/components/Education.astro) y [education.ts](src/scripts/orbit/education.ts) | Nombres geográficos sobre las líneas de vuelo e indicaciones para girar el portátil |
+| [Finale.astro](src/components/Finale.astro) | Herramientas, estados de carga y mensajes del visor de CV |
+| [orbit.css](src/styles/orbit.css) | Distancia por etapa en `--leg`, con ajuste específico para ratón |
+| [motion.ts](src/scripts/orbit/motion.ts) | Radio de atracción de la cámara en `snapNearStop` y suavizado en `followScroll` |
 
-## Functionality
+## Desarrollo
 
-The home page follows a 12-stop journey from Earth to La Palma and back into orbit. Scroll or use the itinerary to jump to a stop. Direct links include `#experiencia`, `#formacion`, `#ull`, `#uoc`, `#cursos`, `#contacto` and `#cv`. Open GRANTECAN on the map for the three projects at `/work/<slug>/`. The ES/EN preference persists across pages. Project and 404 pages also offer a light reading theme.
+El proyecto usa Astro, TypeScript, Three.js y PDF.js. Para iniciarlo desde la raíz del repositorio ejecuta
 
-## Accessibility
-
-The journey supports native scrolling, keyboard controls, touch and `prefers-reduced-motion`. On the reading pages, the accessibility panel provides font scaling, simulated colorblind filters and a cursor magnifier. See the [design audit](AUDITORIA-DISENO.md) for the scope of testing.
-
-## Local development
-
-```bash
-npm install
+```sh
+npm ci
 npm run dev
 ```
 
-Open http://localhost:4321/portfolio/.
+Antes de publicar, ejecuta `npm run astro -- check` y `npm run build`. Para revisar la compilación, ejecuta `npm run preview`. GitHub Pages se actualiza al subir cambios a `master`.
 
-## License
+## Licencia
 
-MIT
+[MIT](LICENSE)

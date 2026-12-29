@@ -1,19 +1,16 @@
-import { finalStage } from './view';
+import { finalStage, smooth } from './view';
 
 export function scrollTarget(fraction: number) {
   return Math.max(0, Math.min(1, fraction)) * finalStage;
 }
 
-// At rest the camera completes a dissolve without changing native scroll.
-// Spread the remaining flight over the distance to the next stop so a
-// second swipe doesn't first pull the camera back to the half-faded frame.
-export function resumeFlight(position: number, rest: number) {
-  const stop = Math.round(rest);
-  const direction = Math.sign(rest - stop);
-  const distance = (position - stop) * direction;
-  if (distance <= 0 || distance >= 1) return position;
-  const offset = Math.abs(rest - stop);
-  return stop + direction * Math.max(0, distance - offset) / (1 - offset);
+// Keep the camera centred only very near a stop. The same scroll position
+// always gives the same frame, even after a pause or a change of direction.
+export function snapNearStop(position: number, pixelsPerLeg: number) {
+  const stop = Math.round(position);
+  const offset = position - stop;
+  const radius = Math.min(.07, 32 / pixelsPerLeg);
+  return stop + offset * smooth(radius, radius * 2, Math.abs(offset));
 }
 
 // Ease wheel and touch input continuously. Only deliberate jumps via the

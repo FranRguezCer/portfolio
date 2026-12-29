@@ -1,10 +1,4 @@
-// Runtime language toggle. The whole HTML tree is pre-rendered in English;
-// every translatable text node carries data-en + data-es (or the helper
-// variants data-tip-en/data-tip-es + data-aria-en/data-aria-es). On boot
-// this module reads localStorage.pp-lang, sets body[data-lang], and walks
-// the DOM swapping textContent / aria-label / tooltip text to the active
-// locale. Lives entirely in the URL of '/' or '/work/<slug>/'; never
-// changes the URL when toggled (matches the design handoff intent).
+// The journey starts in Spanish and restores the visitor's language in place.
 
 export {};
 
@@ -34,13 +28,6 @@ function apply(lang: Lang): void {
   document.querySelectorAll<HTMLElement>('[data-en][data-es]').forEach((el) => {
     const value = el.dataset[lang];
     if (typeof value === 'string') el.textContent = value;
-  });
-
-  // Tooltip swap (data-tip is what the CSS pseudo reads).
-  const tipKey = lang === 'es' ? 'tipEs' : 'tipEn';
-  document.querySelectorAll<HTMLElement>('[data-tip-en][data-tip-es]').forEach((el) => {
-    const value = el.dataset[tipKey];
-    if (typeof value === 'string') el.setAttribute('data-tip', value);
   });
 
   // aria-label swap.
@@ -75,14 +62,6 @@ function setup(): void {
     });
   });
 }
-
-declare global {
-  interface Window {
-    __setLang?: (l: Lang) => void;
-  }
-}
-
-window.__setLang = apply;
 
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', setup, { once: true });

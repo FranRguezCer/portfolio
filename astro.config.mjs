@@ -1,5 +1,4 @@
 import { defineConfig } from 'astro/config';
-import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
@@ -8,7 +7,6 @@ export default defineConfig({
   output: 'static',
   trailingSlash: 'always',
   integrations: [
-    mdx(),
     sitemap(),
   ],
 });

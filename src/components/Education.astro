@@ -2,57 +2,7 @@
 import '../styles/education.css';
 import '../styles/lab.css';
 
-const chapters = [
-  {
-    title: { es: 'De La Palma a Tenerife', en: 'From La Palma to Tenerife' },
-    intro: { es: 'Para entender un poco mejor cómo funciona el universo, crucé el mar y me fui a estudiar Física a La Laguna.', en: 'I wanted to understand a little more about how the universe works. So I crossed the water to study physics in La Laguna.' },
-  },
-  {
-    title: { es: 'Grado en Física', en: 'BSc in Physics' },
-    intro: { es: 'En la Universidad de La Laguna descubrí Python. Empecé con pequeños scripts y acabé usándolo para estudiar cómo captamos la luz de las estrellas. Me gradué en 2021.', en: 'I wrote my first Python scripts at the University of La Laguna. By the time I graduated in 2021, I was using Python to study how telescopes detect starlight.' },
-    action: { es: 'Más sobre el grado', en: 'More about my degree', target: 'physics' },
-  },
-  {
-    title: { es: 'Barcelona, a distancia', en: 'Studying in Barcelona from home' },
-    intro: { es: 'Seguí programando después del grado. Quería combinar la física con el desarrollo de software, así que me matriculé en un máster online en la UOC.', en: 'I kept programming after graduation. I wanted to combine physics with software development, so I enrolled in an online master’s at the UOC.' },
-  },
-  {
-    title: { es: 'Máster en Ciencia de Datos y Big Data', en: 'MSc in Data Science and Big Data' },
-    intro: { es: 'Desde La Palma aprendí a visualizar datos y a construir modelos de aprendizaje automático. Hice mi TFM y terminé el máster en 2025, mientras trabajaba en el Cabildo.', en: 'Back on La Palma, I learnt to visualise data and build machine learning models. I wrote my thesis and finished my degree in 2025 while working for the island council.' },
-    action: { es: 'Más sobre el máster', en: 'More about my master’s', target: 'data-science' },
-  },
-];
-const coursesIntro = {
-  es: 'Lo que más me gusta de estos cursos es probar lo que aprendo en mis propios proyectos.',
-  en: 'My favourite part of these courses is trying out what I learn in my own projects.',
-};
-const courses = [
-  {
-    name: 'Agentic AI Nanodegree', provider: 'Udacity',
-    es: 'En el plan de formación de GRANTECAN de 2025 aprendí a diseñar, desarrollar y coordinar agentes basados en modelos de lenguaje.',
-    en: 'As part of my training at GRANTECAN in 2025, I learnt to build AI agents with language models and design ways for them to work together.',
-  },
-  {
-    name: 'Google Data Analytics', provider: 'Coursera',
-    es: 'Ocho cursos de Google sobre cómo preparar, limpiar, analizar y visualizar datos, interpretar los resultados y usarlos para tomar decisiones.',
-    en: 'Google’s eight courses took me from cleaning and analysing data to presenting the results visually and using them to make decisions.',
-  },
-  {
-    name: 'Python para Ciencia de Datos', titleEn: 'Python for Data Science', provider: 'Udemy',
-    es: 'Análisis y procesamiento de datos con NumPy y pandas, junto con los fundamentos del aprendizaje automático y el aprendizaje profundo.',
-    en: 'I used NumPy and pandas to process and analyse data, and explored the basics of machine learning and deep learning.',
-  },
-  {
-    name: 'Kubernetes: de principiante a experto', titleEn: 'Kubernetes from Beginner to Expert', provider: 'Udemy',
-    es: 'En GRANTECAN estudié cómo orquestar contenedores y gestionar aplicaciones distribuidas para entender mejor la infraestructura del lago de datos del telescopio.',
-    en: 'At GRANTECAN, I wanted to understand the infrastructure behind the telescope’s data lake. This course covered container orchestration and managing distributed applications.',
-  },
-  {
-    name: 'Claude Code in Action', provider: 'Anthropic',
-    es: 'Formación oficial sobre Claude Code y la configuración de agentes de programación, con gestión de contexto, herramientas, MCP, skills y hooks.',
-    en: 'I learnt how to set up coding agents in Claude Code, manage their context and work with tools, MCP, skills and hooks.',
-  },
-];
+import { estudios, tituloCursos, introCursos, cursos } from '../data/viaje';
 ---
 <div id="education" hidden>
   <div class="study-shade"></div>
@@ -69,7 +19,7 @@ const courses = [
     <span class="origin">La Palma</span>
     <button type="button" class="destination"></button>
   </div>
-  {chapters.map((chapter, i) => (
+  {estudios.map((chapter, i) => (
     <section class="study" data-step={i + 5} hidden>
       <h2 data-es={chapter.title.es} data-en={chapter.title.en}>{chapter.title.es}</h2>
       <p class="intro" data-es={chapter.intro.es} data-en={chapter.intro.en}>{chapter.intro.es}</p>
@@ -83,19 +33,19 @@ const courses = [
   ))}
   <section id="lab" hidden aria-labelledby="courses-title">
     <div class="lab-intro">
-      <h2 id="courses-title" data-es="Sigo aprendiendo" data-en="Still learning">Sigo aprendiendo</h2>
-      <p data-es={coursesIntro.es} data-en={coursesIntro.en}>{coursesIntro.es}</p>
+      <h2 id="courses-title" data-es={tituloCursos.es} data-en={tituloCursos.en}>{tituloCursos.es}</h2>
+      <p data-es={introCursos.es} data-en={introCursos.en}>{introCursos.es}</p>
     </div>
     <div class="notebook">
       <svg class="drawing" aria-hidden="true"><use href="#screen"/></svg>
       <canvas tabindex="0" role="img" aria-label="Portátil 3D. Arrastra o usa las flechas para girar." data-aria-es="Portátil 3D. Arrastra o usa las flechas para girar." data-aria-en="Drag the laptop or use the arrow keys to rotate it."></canvas>
     </div>
     <div id="training">
-      {courses.map((course,i) => (
+      {cursos.map((course,i) => (
         <div class="idea">
           <button type="button" aria-expanded="false" aria-controls={'course-'+i}>
             <span class="course-title"><span data-es={course.name} data-en={course.titleEn ?? course.name}>{course.name}</span><small>{course.provider}</small></span>
-            <span class="open-plus" aria-hidden="true">+</span>
+            <span class="open-plus" aria-hidden="true"></span>
           </button>
           <p id={'course-'+i} hidden data-es={course.es} data-en={course.en}>{course.es}</p>
         </div>

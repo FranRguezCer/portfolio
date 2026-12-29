@@ -118,6 +118,7 @@
   #advance .arrow { flex-shrink: 0; }
 }
 @media (max-height: 520px) and (min-aspect-ratio: 11/10) {
+  .work-heading h2 { font-size: min(2.85vw, 5.25vh); }
   .map-stop .miniature { width: 26vh; }
   .map-stop .map-place { font-size: 11px; }
   .map-title { font-size: 2.4vw; }
@@ -206,7 +207,7 @@
   margin-bottom: 24px;
 }
 .position span { color: #b4c1d2; font-weight: 420; font-size: .88em; }
-#experience .position ~ p { margin-bottom: .95em; }
+#experience .position ~ p { margin-bottom: .95em; text-wrap: pretty; }
 #experience footer { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 21px; }
 #experience a {
   font-size: .94em;
@@ -220,10 +221,6 @@
 }
 #experience a:hover { border-color: var(--sky); }
 #experience a svg { width: 13px; height: 13px; }
-.project-list { margin-top: 1.4em; }
-.project-list h3 { font-size: 1.1em; margin: 0 0 .45em; }
-#experience .project-list a { display: flex; justify-content: space-between; min-height: 44px; }
-.project-list a svg { flex: none; }
 .back-map { display: none; }
 @media (min-width: 801px) {
   .model-view { position: sticky; top: 0; max-height: 90dvh; }

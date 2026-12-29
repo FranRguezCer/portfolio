@@ -1,26 +1,24 @@
 ---
 import '../styles/finale.css';
-const cv = import.meta.env.BASE_URL + 'cv/Francisco_Rodriguez_CV_';
-const files = { href: cv + 'es.pdf', 'data-href-es': cv + 'es.pdf', 'data-href-en': cv + 'en.pdf' };
-const email = 'fjrguezcerezo@gmail.com';
+import { contacto, despedida, verCV, descargarCV, archivosCV as files } from '../data/viaje';
 ---
 <section id="contact" hidden>
-  <h2 data-es="¿Hablamos?" data-en="Let’s talk">¿Hablamos?</h2>
-  <p class="intro" data-es="Si quieres saber más sobre mi trabajo o contarme tu proyecto, escríbeme." data-en="If you’re curious about my work or have a project in mind, send me a message.">Si quieres saber más sobre mi trabajo o contarme tu proyecto, escríbeme.</p>
+  <h2 data-es={contacto.titulo.es} data-en={contacto.titulo.en}>{contacto.titulo.es}</h2>
+  <p class="intro" data-es={contacto.mensaje.es} data-en={contacto.mensaje.en}>{contacto.mensaje.es}</p>
   <div class="connect">
-    <a class="mail" href={'mailto:' + email}>
+    <a class="mail" href={'mailto:' + contacto.email}>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" aria-hidden="true">
         <rect x="2" y="4.5" width="20" height="15" rx="3"/><path d="m3 6 9 7 9-7"/>
       </svg>
-      {email}
+      {contacto.email}
     </a>
-    <a href="https://www.linkedin.com/in/franciscojoserodriguezcerezo/" target="_blank" rel="noopener noreferrer">
+    <a href={contacto.linkedin} target="_blank" rel="noopener noreferrer">
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         <path fill-rule="evenodd" d="M4 1.5h16a2.5 2.5 0 0 1 2.5 2.5v16a2.5 2.5 0 0 1-2.5 2.5H4A2.5 2.5 0 0 1 1.5 20V4A2.5 2.5 0 0 1 4 1.5ZM5 9v10h3V9Zm1.5-5a1.75 1.75 0 1 0 0 3.5 1.75 1.75 0 0 0 0-3.5ZM10 9v10h3v-5.3c0-2.8 3.7-3 3.7 0V19h3v-6.1c0-4.3-4.3-5.3-6.7-2.7V9Z"/>
       </svg>
       LinkedIn<svg class="out" aria-hidden="true"><use href="#external"/></svg>
     </a>
-    <a href="https://github.com/FranRguezCer" target="_blank" rel="noopener noreferrer">
+    <a href={contacto.github} target="_blank" rel="noopener noreferrer">
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         <path d="M12 1a11 11 0 0 0-3.5 21.43c.56.1.76-.25.76-.54v-2.05c-3.07.67-3.72-1.3-3.72-1.3-.5-1.27-1.23-1.61-1.23-1.61-1-.68.08-.67.08-.67 1.11.08 1.69 1.14 1.69 1.14.99 1.69 2.59 1.2 3.22.92.1-.72.39-1.2.7-1.48-2.45-.27-5.03-1.22-5.03-5.44 0-1.2.43-2.19 1.14-2.96-.12-.28-.5-1.4.11-2.92 0 0 .93-.3 3.03 1.13a10.5 10.5 0 0 1 5.52 0c2.11-1.43 3.04-1.13 3.04-1.13.6 1.52.22 2.64.11 2.92.71.77 1.14 1.76 1.14 2.96 0 4.23-2.59 5.16-5.05 5.43.4.34.75 1.02.75 2.05v3.01c0 .29.2.65.76.54A11 11 0 0 0 12 1Z"/>
       </svg>
@@ -29,10 +27,10 @@ const email = 'fjrguezcerezo@gmail.com';
   </div>
 </section>
 <section id="farewell" hidden>
-  <h2 data-es="Gracias por viajar conmigo" data-en="Thank you for joining me">Gracias por viajar conmigo</h2>
+  <h2 data-es={despedida.es} data-en={despedida.en}>{despedida.es}</h2>
   <button id="moon" type="button" aria-haspopup="dialog" aria-controls="resume"
-    aria-label="Luna · Ver mi CV" data-aria-es="Luna · Ver mi CV" data-aria-en="Moon · View my CV">
-    <span class="moon-tip"><span data-es="Ver mi CV" data-en="View my CV">Ver mi CV</span>
+    aria-label={'Luna · ' + verCV.es} data-aria-es={'Luna · ' + verCV.es} data-aria-en={'Moon · ' + verCV.en}>
+    <span class="moon-tip"><span data-es={verCV.es} data-en={verCV.en}>{verCV.es}</span>
       <svg viewBox="0 0 16 16" aria-hidden="true"><use href="#external"/></svg>
     </span>
   </button>
@@ -50,7 +48,7 @@ const email = 'fjrguezcerezo@gmail.com';
     </a>
     <a {...files} download>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
-      <span data-es="Descargar CV" data-en="Download CV">Descargar CV</span>
+      <span data-es={descargarCV.es} data-en={descargarCV.en}>{descargarCV.es}</span>
     </a>
     <form method="dialog"><button autofocus aria-label="Cerrar" data-aria-es="Cerrar" data-aria-en="Close">×</button></form>
   </div>

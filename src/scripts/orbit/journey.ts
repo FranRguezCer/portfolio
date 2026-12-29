@@ -1,5 +1,5 @@
 import { initLocal } from './local';
-import { followScroll, resumeFlight, scrollTarget } from './motion';
+import { followScroll, scrollTarget, snapNearStop } from './motion';
 import { finalStage, framing, smooth, sunlight, type Frame } from './view';
 import { initWork } from './work';
 import { initEducation } from './education';
@@ -84,8 +84,6 @@ let active = -1;
 let width = 0, height = 0, distance = 1;
 let fraction = 0;
 let destination: number | undefined;
-let rest = 0;
-let settleTimer = 0;
 let lastFrame = 0;
 let animation = 0;
 let idle = 0;
@@ -103,7 +101,7 @@ function render(time: number) {
   const reduced = reduceMotion.matches;
   fraction = window.scrollY / distance;
   const position = scrollTarget(fraction);
-  const target = reduced ? Math.round(position) : resumeFlight(position, rest);
+  const target = reduced ? Math.round(position) : snapNearStop(position, distance / finalStage);
   if (destination !== undefined && Math.abs(target - destination) * distance > finalStage) destination = undefined;
   const elapsed = Math.min(32, time - lastFrame);
   lastFrame = time;
@@ -133,9 +131,6 @@ function updateStory(frame: Frame, reduced: boolean) {
   const stage = Math.round(progress);
   if (stage !== active) {
     active = stage;
-    chapters.forEach((element, i) => {
-      element.inert = i !== stage;
-    });
     for (const list of [buttons, entries]) {
       list.forEach((button, i) => {
         if (i === stage) button.setAttribute('aria-current', 'step');
@@ -152,6 +147,7 @@ function updateStory(frame: Frame, reduced: boolean) {
   chapters.forEach((element, i) => {
     const delta = i - progress;
     const alpha = 1 - smooth(i === 3 && delta < 0 ? .08 : .26, .5, Math.abs(delta));
+    element.inert = alpha < .25;
     element.style.setProperty('--reveal', String(alpha));
     const rise = Math.sign(delta) * smooth(.05, .55, Math.abs(delta)) * 24;
     element.style.setProperty('--rise', reduced ? '0px' : rise + 'px');
@@ -191,8 +187,6 @@ function resize() {
 }
 
 function go(stage: number) {
-  clearTimeout(settleTimer);
-  rest = stage;
   destination = stage;
   // The camera handles easing, so avoid a second browser scroll animation.
   window.scrollTo({ top: distance * stage / finalStage, behavior: 'instant' });
@@ -224,19 +218,8 @@ for (const panel of [dialog, stops]) {
     if (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom) panel.close();
   });
 }
-window.addEventListener('scroll', () => {
-  wake();
-  clearTimeout(settleTimer);
-  if (!reduceMotion.matches) {
-    settleTimer = window.setTimeout(() => {
-      rest = scrollTarget(window.scrollY / distance);
-      wake();
-    }, 240);
-  }
-}, { passive: true });
-const routes = new Map([['#experiencia',4], ['#formacion',5], ['#ull',6], ['#uoc',8],
-  ['#cursos',9], ['#contacto',10], ['#cv',finalStage],
-  ['#sistemas-destacados',4], ['#experience',4], ['#education',5], ['#contact',10]]);
+window.addEventListener('scroll', wake, { passive: true });
+const routes = new Map(buttons.map((button, i) => ['#' + button.dataset.stop, i]));
 function visitHash() {
   const step = routes.get(location.hash);
   if (step !== undefined) go(step);

@@ -62,8 +62,14 @@ function initResume(wake: () => void) {
       if (ticket === request) status.hidden = true;
     }
   }
-  document.querySelectorAll('button[aria-controls="resume"]').forEach(button => {
-    button.addEventListener('click', openResume);
+  document.querySelectorAll<HTMLElement>('[aria-controls="resume"]').forEach(trigger => {
+    trigger.addEventListener('click', event => {
+      if (trigger instanceof HTMLAnchorElement) {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+      }
+      void openResume();
+    });
   });
 }
 

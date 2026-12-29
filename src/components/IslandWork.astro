@@ -1,107 +1,13 @@
 ---
 import '../styles/island-work.css';
-import { anchieta, uoc } from '../scripts/orbit/view';
-import { WORK } from '../data/site';
+import { experiencia, grantecan, cabildo, ull, uoc } from '../data/viaje';
+import { anchieta, uoc as campusUoc } from '../scripts/orbit/view';
 
-type TextPair = { es: string; en: string };
-type Place = {
-  id: string; stage: number; icon: string; lat: number; lon: number;
-  location: string; locationEn?: string; name: string; shortName?: string;
-  role: string; roleEn?: string; dates: TextPair; years?: string; story: TextPair[];
-  project?: TextPair & { title: TextPair };
-  links: { name: string; en?: string; url: string }[];
-};
-const places: Place[] = [
-  {
-    id: 'gtc', stage: 4, icon: 'dome', lat: 28.75667, lon: -17.89194,
-    location: 'Roque de los Muchachos', name: 'GRANTECAN', years: '2025 – 2026',
-    role: 'Data & AI Engineer', dates: { es: 'Jul 2025 – Jul 2026', en: 'Jul 2025 – Jul 2026' },
-    story: [
-      {
-        es: '¿Y si pudieras preguntarle al telescopio cómo fue la noche? En el Gran Telescopio Canarias participé en un piloto que permitía consultar por voz parte de su telemetría y ver la respuesta en una gráfica dentro de su gemelo digital.',
-        en: 'What if you could ask a telescope how its night went? At the Gran Telescopio Canarias, I helped build a prototype that let staff ask questions aloud about selected telemetry readings. The telescope’s digital twin displayed the answers as charts.',
-      },
-      {
-        es: 'Para que esas gráficas tuvieran sentido, preparé los datos con PySpark y ayudé a recuperar parte del histórico que faltaba. También desarrollé la aplicación con la que Ciencia y Operaciones revisaban el tiempo de observación perdido por incidencias o mal tiempo.',
-        en: 'I used PySpark to prepare the data behind those charts and helped recover missing records. I also built an app that the science and operations teams used to track observing time lost to technical problems or bad weather.',
-      },
-      {
-        es: 'Con el equipo de Administración, lideré el desarrollo de un asistente de IA que redujo aproximadamente a la mitad el trabajo manual de redactar licitaciones. La decisión final seguía en manos del equipo.',
-        en: 'I led the development of an AI assistant with the administration team. It cut the manual work of drafting tender documents by about half. The team still had the final say.',
-      },
-    ],
-    links: [{ name: 'Gran Telescopio Canarias', url: 'https://www.gtc.iac.es/' }],
-  },
-  {
-    id: 'cabildo', stage: 4, icon: 'palace', lat: 28.68146, lon: -17.76569,
-    location: 'Santa Cruz de La Palma', name: 'Cabildo de La Palma', years: '2024 – 2025',
-    role: 'Data Scientist', dates: { es: 'Ene 2024 – Ene 2025', en: 'Jan 2024 – Jan 2025' },
-    story: [
-      {
-        es: '¿Qué relación había entre las mareas y el CO₂ volcánico en Puerto Naos? En el Cabildo analicé las mediciones con Python y R y encontré una correlación que ayudó a revisar el protocolo de habitabilidad tras la erupción.',
-        en: 'Did volcanic CO₂ levels in Puerto Naos rise and fall with the tides? I analysed the readings in Python and R. La Palma’s island council used the correlation I found when reviewing the criteria for a safe return home after the eruption.',
-      },
-      {
-        es: 'Creé un mapa de Puerto Naos para que Emergencias pudiera seguir los niveles de gas calle a calle. También automaticé los informes semanales y ahorré al equipo unas 12 horas al mes.',
-        en: 'I built a map so the emergency response team could track gas levels street by street in Puerto Naos. Automating the weekly reports saved the team about 12 hours a month.',
-      },
-      {
-        es: 'Recuperé más de tres millones de registros para que Meteo La Palma pudiera mostrar datos desde 2016. Para La Palma Smart Island preparé un prototipo en PostgreSQL para organizar la información que se guardaba en hojas de cálculo.',
-        en: 'I recovered over three million records so Meteo La Palma could show weather data going back to 2016. For La Palma Smart Island, I built a prototype database in PostgreSQL to bring together data the team kept in spreadsheets.',
-      },
-    ],
-    links: [
-      { name: 'Cabildo de La Palma', url: 'https://www.cabildodelapalma.es/es' },
-      { name: 'La Palma Smart Island', url: 'https://www.lapalmasmartisland.es/' },
-    ],
-  },
-  {
-    id: 'physics', stage: 6, icon: 'cap', ...anchieta,
-    location: 'Campus de Anchieta', locationEn: 'Anchieta Campus', name: 'Universidad de La Laguna',
-    role: 'Grado en Física', roleEn: 'BSc in Physics', dates: { es: 'Graduación en 2021', en: 'Graduated in 2021' },
-    story: [
-      {
-        es: 'En la Facultad de Ciencias aprendí a pasar de una pregunta a una medición. En Técnicas Astrofísicas planifiqué observaciones con el telescopio IAC80, en el Teide, y aprendí a corregir y alinear imágenes astronómicas.',
-        en: 'At the Faculty of Science, I learnt to turn a question into something I could measure. In astrophysics classes, I planned observations with the IAC80 telescope at Teide Observatory and practised correcting and aligning astronomical images.',
-      },
-      {
-        es: 'En La Laguna escribí mis primeros scripts en Python. Me gustaba poder probar una idea, cambiar unas líneas y ver qué pasaba. Seguí experimentando incluso después de terminar la carrera.',
-        en: 'La Laguna was also where I first tried Python. I loved how quickly I could test an idea, change a few lines of code and see what happened. I kept experimenting long after graduation.',
-      },
-      {
-        es: 'A veces me tocaba a mí explicar el porqué de las cosas. Mientras estudiaba, daba clases particulares de física, matemáticas y química a estudiantes de secundaria.',
-        en: 'Sometimes it was my turn to explain why. While I was studying, I tutored secondary school pupils in physics, maths and chemistry.',
-      },
-    ],
-    project: {
-      title: { es: 'TFG · El detector de EMIR', en: 'Final-year project · The EMIR detector' },
-      es: '¿Qué parte de la señal venía del propio detector? Analicé con Python imágenes del instrumento infrarrojo EMIR para caracterizar las propiedades del detector en el marco de su calibración fotométrica.',
-      en: 'How much of the signal came from the detector itself? I used Python to analyse images from EMIR, an infrared instrument. This helped me characterise the detector as part of the photometric calibration.',
-    },
-    links: [{ name: 'Facultad de Ciencias · ULL', en: 'Faculty of Science · ULL', url: 'https://www.ull.es/centros/facultad-ciencias/' }],
-  },
-  {
-    id: 'data-science', stage: 8, icon: 'screen', ...uoc,
-    location: 'Barcelona · Campus virtual', locationEn: 'Barcelona · Virtual campus',
-    name: 'Universitat Oberta de Catalunya', shortName: 'UOC',
-    role: 'Máster en Ciencia de Datos y Big Data', roleEn: 'MSc in Data Science and Big Data', dates: { es: 'Graduación en 2025', en: 'Graduated in 2025' },
-    story: [
-      {
-        es: 'La física me había enseñado a construir modelos, contrastarlos con datos y entender sus límites. Quería aplicar esa forma de pensar al software. Desde La Palma estudié a distancia cómo visualizar datos y desarrollar modelos de aprendizaje automático.',
-        en: 'Physics taught me to build models, test them against data and understand their limits. I wanted to apply that same approach to writing software. I studied online from La Palma, learning to visualise data and build machine learning models.',
-      },
-      {
-        es: 'Mientras trabajaba en el Cabildo de La Palma, desarrollé mi trabajo final y terminé el máster. Esta vez, las preguntas venían de una sala de conciertos.',
-        en: 'I wrote my thesis and finished the degree while working for the Cabildo de La Palma. This time, the questions came from a concert hall.',
-      },
-    ],
-    project: {
-      title: { es: 'TFM · Filarmonía de Madrid', en: 'Master’s thesis · Filarmonía de Madrid' },
-      es: '¿Cuántas entradas se venderían y qué públicos acudían a los conciertos? Con datos reales de taquilla, comparé métodos de previsión de ventas y segmentación de audiencias mediante series temporales y técnicas de agrupamiento.',
-      en: 'How many tickets would each concert sell? Who would be in the audience? I used box office data from Filarmonía de Madrid to compare time series models for forecasting ticket sales. I also compared clustering methods to identify distinct groups of concertgoers.',
-    },
-    links: [{ name: 'Máster en Ciencia de Datos · UOC', en: 'MSc in Data Science · UOC', url: 'https://www.uoc.edu/es/estudios/masters/master-universitario-data-science' }],
-  },
+const places = [
+  { id: 'gtc', stage: 4, icon: 'dome', lat: 28.75667, lon: -17.89194, ...grantecan },
+  { id: 'cabildo', stage: 4, icon: 'palace', lat: 28.68146, lon: -17.76569, ...cabildo },
+  { id: 'physics', stage: 6, icon: 'cap', ...anchieta, ...ull },
+  { id: 'data-science', stage: 8, icon: 'screen', ...campusUoc, ...uoc },
 ];
 ---
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
@@ -117,7 +23,7 @@ const places: Place[] = [
 </svg>
 <div id="work-map" hidden inert role="group" aria-label="Lugares interactivos" data-aria-es="Lugares interactivos" data-aria-en="Explore the map">
   <div class="work-heading">
-    <h2 data-es="De la costa a las estrellas" data-en="From the coast to the stars">De la costa a las estrellas</h2>
+    <h2 data-es={experiencia.es} data-en={experiencia.en}>{experiencia.es}</h2>
   </div>
   {places.map(place => (
     <div class="landmark" data-stage={place.stage} data-lat={place.lat} data-lon={place.lon}>
@@ -163,17 +69,6 @@ const places: Place[] = [
           <h3 data-es={place.project.title.es} data-en={place.project.title.en}>{place.project.title.es}</h3>
           <p data-es={place.project.es} data-en={place.project.en}>{place.project.es}</p>
         </section>}
-        {place.id === 'gtc' && (
-          <section class="project-list">
-            <h3 data-es="Proyectos en el telescopio" data-en="Projects at the telescope">Proyectos en el telescopio</h3>
-            {WORK.map(w => (
-              <a href={import.meta.env.BASE_URL + 'work/' + w.slug + '/'}>
-                <span data-es={w.title.es} data-en={w.title.en}>{w.title.es}</span>
-                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg>
-              </a>
-            ))}
-          </section>
-        )}
         <footer>
           {place.links.map(link => <a href={link.url} target="_blank" rel="noopener noreferrer"><span data-es={link.name} data-en={link.en ?? link.name}>{link.name}</span><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#external"/></svg></a>)}
         </footer>
