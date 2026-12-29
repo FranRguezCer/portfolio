@@ -1,7 +1,6 @@
 ---
-import { getImage } from 'astro:assets';
-import portrait from '../assets/francisco.png';
-const { src } = await getImage({src:portrait, width:192, format:'png'});
+import face from '../assets/favicon-face.png';
+const { src } = face;
 ---
 <link rel="icon" type="image/png" sizes="192x192" href={src} />
 <link rel="apple-touch-icon" href={src} />

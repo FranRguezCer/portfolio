@@ -1,3 +1,5 @@
+@import './fonts.css';
+
 /* ============================================================================
  * Portfolio: global stylesheet
  * Ported verbatim from the Claude Design handoff:
@@ -54,7 +56,7 @@
 
 /* ─── Reset + base (from prototype.html inline) ───────────────────── */
 html, body { margin: 0; padding: 0; min-height: 100%; background: var(--bg); color: var(--fg); }
-body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+body { font-family: 'Geist', system-ui, sans-serif; }
 
 /* Unified theme-flip transition: every element animates in sync at 150ms.
    Per-element rules keep their hover-specific transitions for transform / opacity. */
@@ -82,14 +84,14 @@ body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
   min-height: 100%;
   background: var(--bg);
   color: var(--fg);
-  font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  font-family: 'Geist', ui-sans-serif, system-ui, sans-serif;
   font-feature-settings: 'ss01', 'cv11';
   -webkit-font-smoothing: antialiased;
   letter-spacing: -0.005em;
 }
 
 .mono {
-  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-family: 'Geist Mono', ui-monospace, SFMono-Regular, monospace;
   font-feature-settings: 'zero', 'ss01';
 }
 
@@ -131,7 +133,7 @@ body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
   width: 28px; height: 28px;
   border: 1px solid var(--fg);
   display: grid; place-items: center;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 12px;
   font-weight: 500;
 }
@@ -165,7 +167,7 @@ body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
 
 /* ─── Primitives ───────────────────────────────────────────────────── */
 .eyebrow {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.12em;
@@ -197,7 +199,7 @@ body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
   background: transparent;
   color: var(--fg);
 }
-.btn .arrow { font-family: 'JetBrains Mono', monospace; font-size: 14px; }
+.btn .arrow { font-family: 'Geist Mono', monospace; font-size: 14px; }
 
 .chip {
   display: inline-flex;
@@ -205,7 +207,7 @@ body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
   height: 24px;
   padding: 0 10px;
   border: 1px solid var(--hairline);
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 11px;
   color: var(--fg-soft);
   letter-spacing: 0.01em;
@@ -221,7 +223,7 @@ body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
 }
 
 .tag {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 11px;
   color: var(--muted);
   letter-spacing: 0.04em;
@@ -307,7 +309,7 @@ body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
   transform-origin: center center;
 }
 .closing-banner figcaption {
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-family: 'Geist Mono', ui-monospace, monospace;
   font-size: 11px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -394,10 +396,10 @@ body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
 }
 .b-list .row:hover { transform: translateX(4px); }
 .b-list .row:hover .arr { color: var(--warm); }
-.b-list .row .yr { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--muted); }
+.b-list .row .yr { font-family: 'Geist Mono', monospace; font-size: 12px; color: var(--muted); }
 .b-list .row .title { font-size: 15px; font-weight: 500; }
-.b-list .row .tech { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted); margin-top: 4px; }
-.b-list .row .arr { text-align: right; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+.b-list .row .tech { font-family: 'Geist Mono', monospace; font-size: 11px; color: var(--muted); margin-top: 4px; }
+.b-list .row .arr { text-align: right; color: var(--muted); font-family: 'Geist Mono', monospace; }
 
 /* ─── Project / case detail page ───────────────────────────────────── */
 .prj-hero {
@@ -405,7 +407,7 @@ body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
   display: grid;
   gap: 32px;
 }
-.prj-hero .crumbs { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--muted); }
+.prj-hero .crumbs { font-family: 'Geist Mono', monospace; font-size: 12px; color: var(--muted); }
 .prj-hero .crumbs a { color: var(--muted); text-decoration: none; }
 .prj-hero .crumbs .sep { margin: 0 10px; }
 .prj-hero .title { font-size: 72px; line-height: 1.0; letter-spacing: -0.03em; font-weight: 500; max-width: 18ch; margin: 0; }
@@ -419,7 +421,7 @@ body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
   border-bottom: 1px solid var(--hairline);
   margin-top: 16px;
 }
-.prj-hero .meta-grid .label { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.prj-hero .meta-grid .label { font-family: 'Geist Mono', monospace; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
 .prj-hero .meta-grid .value { font-size: 14px; margin-top: 6px; color: var(--fg); }
 
 .prj-section { margin-bottom: 64px; }
@@ -442,14 +444,14 @@ body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
   border-top: 1px solid var(--hairline);
   align-items: start;
 }
-.cv-row .date { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--muted); padding-top: 4px; }
+.cv-row .date { font-family: 'Geist Mono', monospace; font-size: 13px; color: var(--muted); padding-top: 4px; }
 .cv-row .role { font-size: 21px; font-weight: 500; letter-spacing: -0.01em; }
 .cv-row .org { font-size: 14px; color: var(--muted); margin-top: 4px; }
 .cv-row .desc { font-size: 15px; color: var(--fg-soft); margin-top: 16px; line-height: 1.6; max-width: 60ch; }
 .cv-row .bullets { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 8px; }
 .cv-row .bullets li { font-size: 14px; color: var(--fg-soft); padding-left: 20px; position: relative; line-height: 1.55; }
 .cv-row .bullets li::before { content: ''; position: absolute; left: 0; top: 9px; width: 10px; height: 1px; background: var(--warm); }
-.cv-row .loc { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--muted); text-align: right; }
+.cv-row .loc { font-family: 'Geist Mono', monospace; font-size: 12px; color: var(--muted); text-align: right; }
 .cv-row .loc .tag { display: block; margin-top: 4px; }
 
 /* ─── Segmented toggle (in nav) ────────────────────────────────────── */
@@ -486,7 +488,7 @@ body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
   transform: translateX(-50%) translateY(-2px);
   background: var(--fg);
   color: var(--bg);
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-family: 'Geist Mono', ui-monospace, monospace;
   font-size: 10px;
   font-weight: 500;
   letter-spacing: 0.06em;
@@ -576,7 +578,7 @@ body[data-a11y-text='xl']   #app { zoom: 1.30; }
   background: var(--bg);
   border: 1px solid var(--border);
   box-shadow: 0 12px 32px rgba(45, 56, 58, 0.12);
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-family: 'Geist', system-ui, sans-serif;
   color: var(--fg);
   animation: a11y-pop 0.18s ease-out;
 }
@@ -606,7 +608,7 @@ body[data-a11y-text='xl']   #app { zoom: 1.30; }
 }
 .a11y-row:last-child { border-bottom: 0; }
 .a11y-row .lbl {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 10px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -657,7 +659,7 @@ body[data-a11y-text='xl']   #app { zoom: 1.30; }
   border-radius: 999px;
   padding: 6px 14px;
   cursor: pointer;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 11px;
   letter-spacing: 0.04em;
   color: var(--fg-soft);
@@ -712,7 +714,7 @@ body[data-a11y-text='xl']   #app { zoom: 1.30; }
 .tech-tile .stack-glyph--text {
   background-color: transparent;
   color: var(--fg-soft);
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-family: 'Geist Mono', ui-monospace, monospace;
   font-size: 15px;
   font-weight: 500;
   letter-spacing: -0.01em;
@@ -729,7 +731,7 @@ body[data-a11y-text='xl']   #app { zoom: 1.30; }
   color: var(--fg);
 }
 .tech-tile .name {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 11px;
   color: var(--muted);
   letter-spacing: 0.04em;
@@ -770,7 +772,7 @@ body[data-a11y-text='xl']   #app { zoom: 1.30; }
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 11px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -781,7 +783,7 @@ body[data-a11y-text='xl']   #app { zoom: 1.30; }
 .stack-disclosure summary::-webkit-details-marker { display: none; }
 .stack-disclosure summary::before {
   content: '+';
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 13px;
   display: inline-block;
   width: 0.7em;
