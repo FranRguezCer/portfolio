@@ -55,8 +55,17 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--sky); outline-o
     transparent 0 70%, #558ee5 71.4%, #488ef29c 72%, #2272da50 74%, #184da622 80%, transparent 100%);
   mask-image: linear-gradient(138deg, black 0 25%, #0009 52%, #0002 80%);
 }
-#fallback { display: none; background: #0d3149 center center / cover no-repeat; }
+#fallback { display: none; background: #0d3149 var(--map-position) / var(--map-size) no-repeat; }
 #fallback.visible { display: block; }
+#fallback.regional {
+  mask-image:
+    linear-gradient(90deg, transparent, black 7% 93%, transparent),
+    linear-gradient(transparent, black 7% 93%, transparent);
+  mask-size: var(--map-size);
+  mask-position: var(--map-position);
+  mask-repeat: no-repeat;
+  mask-composite: intersect;
+}
 #fallback::before, #fallback::after {
   content: '';
   position: absolute;

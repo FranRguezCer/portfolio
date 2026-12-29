@@ -4,16 +4,18 @@ import {
   RepeatWrapping, Scene, ShaderMaterial, SphereGeometry, Texture, TextureLoader, Vector3, WebGLRenderer,
 } from 'three';
 import fragmentShader from './earth.frag?raw';
+import { mapUrl } from './maps';
 import { finalStage, moonRadius, smooth, type Frame, type lunarOrbit, type sunlight } from './view';
 
 const vertexShader = `
-  varying vec2 vMap;
+  varying vec2 geo;
   varying vec3 vSurface;
   varying vec3 vNormal;
   varying vec3 vEye;
 
   void main() {
-    vMap = uv;
+    // Interpolate degrees near the local origin to retain street-level precision.
+    geo = (uv - .5) * vec2(360., 180.);
     vSurface = position;
     vNormal = normalMatrix * normal;
     vec4 point = modelViewMatrix * vec4(position, 1.);
@@ -45,15 +47,25 @@ function intensity(source: Texture): Texture {
   return texture;
 }
 
+async function load(name: string) {
+  const image = new Image();
+  image.src = mapUrl(name);
+  await image.decode();
+  const texture = new Texture(image);
+  texture.needsUpdate = true;
+  return texture;
+}
+
 export async function createGlobe(canvas: HTMLCanvasElement, wake: () => void) {
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
   const scene = new Scene();
   const camera = new PerspectiveCamera(35, 1, .005, 24);
   const loader = new TextureLoader();
-  const load = (name: string) => loader.loadAsync(import.meta.env.BASE_URL + 'orbit/' + name + '.webp');
   const [world, night, clouds] = await Promise.all([
     load('world'), load('world-night').then(intensity), load('clouds').then(intensity),
   ]);
+  // Keep the oblique edges of the globe sharp as the camera approaches.
+  world.anisotropy = clouds.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
   clouds.wrapS = clouds.wrapT = RepeatWrapping;
   const empty = new Texture();
   const uniforms = {
@@ -98,7 +110,7 @@ export async function createGlobe(canvas: HTMLCanvasElement, wake: () => void) {
 
   // Upload regional textures only as we approach them, with a soft transition.
   const maps = ['spain', 'islands', 'palma', 'tenerife', 'laguna', 'barcelona'] as const;
-  const thresholds = [.02, .65, 1.65, 3.78, 4.65, 6.55];
+  const ranges = [[.02, 10.98], [.65, 10.8], [1.65, 10.6], [3.78, 6.85], [4.65, 6.55], [6.55, 8.55]];
   const retryAfter = maps.map(() => 0);
   const loaded = maps.map(() => Infinity);
   function requestMap(i: number) {
@@ -120,7 +132,7 @@ export async function createGlobe(canvas: HTMLCanvasElement, wake: () => void) {
     if (width !== frame.width || height !== frame.height) {
       width = frame.width;
       height = frame.height;
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2, Math.sqrt(3_200_000 / (width * height))));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 3, Math.sqrt(5_760_000 / (width * height))));
       renderer.setSize(width, height, false);
     }
     uniforms.sun.value.set(sun.x, sun.y, sun.z);
@@ -137,7 +149,17 @@ export async function createGlobe(canvas: HTMLCanvasElement, wake: () => void) {
     }
     lastTime = time;
     for (let i = 0; i < maps.length; i++) {
-      if (progress >= thresholds[i]) requestMap(i);
+      const [start, end] = ranges[i];
+      if (progress >= start && progress <= end) requestMap(i);
+      // The three local orthophotos occupy separate stretches of the flight.
+      // Release them once well out of view, leaving room for a quick reversal.
+      if (i >= 3 && Number.isFinite(loaded[i]) && (progress < start - .6 || progress > end + .6)) {
+        const map = uniforms[maps[i]];
+        map.value.dispose();
+        map.value = empty;
+        loaded[i] = Infinity;
+        retryAfter[i] = 0;
+      }
       const readiness = i < 3 ? uniforms.ready : uniforms.studyReady;
       readiness.value.setComponent(i % 3, smooth(0, 360, time - loaded[i]));
     }

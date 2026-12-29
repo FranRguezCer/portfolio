@@ -1,4 +1,4 @@
-varying vec2 vMap;
+varying vec2 geo;
 varying vec3 vSurface;
 varying vec3 vNormal;
 varying vec3 vEye;
@@ -32,7 +32,7 @@ float noise(vec2 p) {
 void campusMap(sampler2D source, vec2 uv, float readyLevel, inout vec3 day, inout float water, inout float light) {
   float blend = border(uv) * readyLevel;
   if (blend <= 0.) return;
-  vec4 photo = texture2D(source, uv);
+  vec4 photo = texture2D(source, uv, -.32);
   vec3 terrain = clamp((photo.rgb - .36) * 1.29 + .34, 0., 1.);
   terrain *= vec3(1., 1.08, 1.09);
   // Keep the continuous bathymetry in the wide view. Only replace coastal
@@ -41,9 +41,14 @@ void campusMap(sampler2D source, vec2 uv, float readyLevel, inout vec3 day, inou
   vec3 sea = mix(day, vec3(.024,.135,.235) + .13 * day, nearCoast);
   day = mix(day, mix(sea, terrain, photo.a), blend);
   water = mix(water, 1. - photo.a, blend);
-  float city = noise(floor(uv * vec2(1200., 800.)));
-  float windows = smoothstep(.36, .65, photo.g) * smoothstep(.86, .99, city);
-  light = mix(light, (.10 * light + windows * .55) * photo.a, blend * max(photo.a, nearCoast));
+  // Soften the edges of the individual lights and keep them off the surf.
+  vec2 block = uv * vec2(1500., 960.);
+  float city = noise(floor(block));
+  vec2 offset = fract(block) - .5;
+  float lamp = 1. - smoothstep(.05, .43, dot(offset, offset));
+  float windows = smoothstep(.36, .65, photo.g) * smoothstep(.84, .99, city) * lamp;
+  float inland = smoothstep(.62, 1., photo.a) * (1. - smoothstep(.04, .15, photo.b - photo.r));
+  light = mix(light, (.10 * light + windows * .62) * inland, blend * max(photo.a, nearCoast));
 }
 
 void main() {
@@ -52,21 +57,22 @@ void main() {
   float facing = clamp(dot(n, eye), 0.0, 1.0);
   float horizon = 1.0 - facing;
   float orbit = 1.0 - smoothstep(.08, .9, zoom);
-  vec2 geo = (vMap - .5) * vec2(360., 180.);
-  vec3 albedo = texture2D(world, vMap).rgb;
+  vec2 vMap = geo / vec2(360., 180.) + .5;
+  // A small mip bias keeps fine relief visible between levels during the zoom.
+  vec3 albedo = texture2D(world, vMap, -.28).rgb;
   float light = texture2D(worldNight, vMap).r;
-  vec2 iberia = (geo - vec2(-40., 10.)) / vec2(60., 55.);
-  vec2 canaries = (geo - vec2(-23., 23.)) / vec2(14., 11.);
+  vec2 iberia = (geo - vec2(-28., 18.)) / vec2(42., 36.);
+  vec2 canaries = (geo - vec2(-21.5, 24.5)) / vec2(11., 8.);
   vec2 island = (geo - vec2(-18.2, 28.35)) / vec2(.7, .6);
   float region = smoothstep(.1, .7, zoom) * border(iberia) * ready.x;
   float coast = smoothstep(1.05, 1.8, zoom) * border(canaries) * ready.y;
   float closeup = smoothstep(2.12, 2.85, zoom) * ready.z * (1. - smoothstep(3., 9., degrees));
   if (region > 0.) {
-    albedo = mix(albedo, texture2D(spain, iberia).rgb, region);
+    albedo = mix(albedo, texture2D(spain, iberia, -.32).rgb, region);
     light = mix(light, texture2D(spainNight, iberia).r, region);
   }
   if (coast > 0.) {
-    albedo = mix(albedo, texture2D(islands, canaries).rgb, coast);
+    albedo = mix(albedo, texture2D(islands, canaries, -.32).rgb, coast);
     light = mix(light, texture2D(islandsNight, canaries).r, coast);
   }
 
@@ -76,7 +82,7 @@ void main() {
   vec3 land = albedo * vec3(1.04, 1.08, 1.05);
   vec3 day = mix(land, ocean, water);
   if (closeup > 0.) {
-    vec3 detail = texture2D(palma, island).rgb;
+    vec3 detail = texture2D(palma, island, -.32).rgb;
     float sea = smoothstep(.0, .085, detail.b - detail.r);
     vec2 seaUV = geo * vec2(.076, .16) + vec2(1.79, -4.26);
     float ripples = texture2D(clouds, seaUV).r * .62 + texture2D(clouds, seaUV * 5.).r * .19;

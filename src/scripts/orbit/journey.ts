@@ -1,4 +1,5 @@
 import { initLocal } from './local';
+import { mapUrl } from './maps';
 import { followScroll, scrollTarget, snapNearStop } from './motion';
 import { finalStage, framing, smooth, sunlight, type Frame } from './view';
 import { initWork } from './work';
@@ -60,8 +61,8 @@ function showFallback(frame: Frame, stage: number) {
   const { width, height, radius, x, y, lon, lat, span } = frame;
   const maps = [
     { name: 'world', west: -180, north: 90, dx: 360, dy: 180 },
-    { name: 'spain', west: -40, north: 65, dx: 60, dy: 55 },
-    { name: 'islands', west: -23, north: 34, dx: 14, dy: 11 },
+    { name: 'spain', west: -28, north: 54, dx: 42, dy: 36 },
+    { name: 'islands', west: -21.5, north: 32.5, dx: 11, dy: 8 },
     { name: 'palma', west: -18.2, north: 28.95, dx: .7, dy: .6 },
     { name: 'laguna', west: -16.56, north: 28.64, dx: .52, dy: .32 },
     { name: 'barcelona', west: 1.99, north: 41.52, dx: .41, dy: .24 },
@@ -71,11 +72,11 @@ function showFallback(frame: Frame, stage: number) {
   const sx = sy * Math.cos(lat * Math.PI / 180);
   const globe = stage === 0 || stage === finalStage;
   fallback.className = globe ? 'visible globe' : 'visible';
-  const base = import.meta.env.BASE_URL + 'orbit/' + map.name;
-  fallback.style.backgroundImage = 'url("' + base + '.webp")';
-  fallback.style.setProperty('--lights', stage === 6 || stage === 8 ? 'none' : 'url("' + base + '-night.webp")');
-  fallback.style.backgroundSize = globe ? '' : map.dx * sx + 'px ' + map.dy * sy + 'px';
-  fallback.style.backgroundPosition = globe ? '' : (width * x - (lon - map.west) * sx) + 'px ' + (height * y - (map.north - lat) * sy) + 'px';
+  fallback.classList.toggle('regional', map.name === 'spain' || map.name === 'islands');
+  fallback.style.backgroundImage = `url("${mapUrl(map.name)}")`;
+  fallback.style.setProperty('--lights', stage === 6 || stage === 8 ? 'none' : `url("${mapUrl(map.name + '-night')}")`);
+  fallback.style.setProperty('--map-size', `${map.dx * sx}px ${map.dy * sy}px`);
+  fallback.style.setProperty('--map-position', `${width * x - (lon - map.west) * sx}px ${height * y - (map.north - lat) * sy}px`);
   fallback.style.width = fallback.style.height = globe ? 2 * radius + 'px' : '100%';
   fallback.style.transform = globe ? 'translate(' + (width * x - radius) + 'px,' + (height * y - radius) + 'px)' : '';
 }

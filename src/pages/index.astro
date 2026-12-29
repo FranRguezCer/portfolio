@@ -5,6 +5,7 @@ import Education from '../components/Education.astro';
 import Finale from '../components/Finale.astro';
 import Favicon from '../components/Favicon.astro';
 import Portrait from '../components/Portrait.astro';
+import { largeMapViewport } from '../scripts/orbit/maps';
 
 import { etapas as stops, inicio, peninsula, canarias, palma, archivosCV, navegacion } from '../data/viaje';
 
@@ -19,7 +20,8 @@ const base = import.meta.env.BASE_URL;
     <title>Francisco Rodríguez · Data & AI Engineer</title>
     <meta name="description" content="Del espacio a la isla de La Palma. Un viaje por la historia de Francisco Rodríguez, Data & AI Engineer." />
     <Favicon />
-    <link rel="preload" as="image" href={base + 'orbit/world.webp'} crossorigin="anonymous" />
+    <link rel="preload" as="image" href={base + 'orbit/world.webp'} media={largeMapViewport} />
+    <link rel="preload" as="image" href={base + 'orbit/compact/world.webp'} media={'not all and ' + largeMapViewport} />
   </head>
   <body data-lang="es">
     <main id="journey" style={`--stops:${stops.length}`}>
